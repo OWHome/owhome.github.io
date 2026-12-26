@@ -74,10 +74,14 @@ function loaded() {
 </script>
 
 <template>
-  <div id="overview" :style="{ height: inlineHeight && inlineHeight + 'px' }">
+  <div
+    id="overview"
+    class="mx-auto w-[min(412px,92%)] sm:w-[min(1060px,90%)]"
+    :style="{ height: inlineHeight && inlineHeight + 'px' }"
+  >
     <dialog
       ref="dialog"
-      class="window"
+      class="window w-full"
       aria-label="OWHome с виртуальным роутером"
       @click.self="setExpanded(false)"
       @cancel.prevent="setExpanded(false)"
@@ -144,7 +148,6 @@ function loaded() {
 <style scoped>
 .window {
   container-type: inline-size;
-  width: min(1060px, 90%);
   max-width: none;
   max-height: none;
   color: inherit;
@@ -223,10 +226,5 @@ function loaded() {
   box-shadow:
     20px 0 #ffbd44,
     40px 0 #29c840;
-}
-@media (width < 640px) {
-  .window {
-    width: min(412px, 92%);
-  }
 }
 </style>
