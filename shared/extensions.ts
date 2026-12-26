@@ -1,8 +1,10 @@
+export const modulesRepo = 'https://github.com/PerchikKirill/openwrt-home-modules'
+
 export const extensions = [
   {
     slug: 'adblock',
-    name: 'AdBlock',
-    version: '1.1.1',
+    name: 'Фильтр рекламы',
+    version: '1.1.3',
     summary: 'Фильтруйте рекламные домены через DNS и дополняйте базу своим списком блокировок.',
     requirements:
       'Права root, постоянный раздел overlay, стандартные LAN и WAN, один штатный dnsmasq. Сторонний DNS-фильтр может помешать установке.',
@@ -44,7 +46,7 @@ export const extensions = [
   {
     slug: 'mobile',
     name: 'Мобильная панель',
-    version: '1.3.0',
+    version: '1.3.1',
     summary: 'Открывайте панель с iPhone в домашней сети, даже когда Mac выключен.',
     requirements:
       'ARM64, OpenWrt 25.12.7, права root, procd, точные часы, один частный IPv4-адрес LAN и отдельный WAN. Нужно 64 МиБ доступной памяти и по 16 МиБ в overlay и /tmp.',
@@ -58,11 +60,8 @@ export const extensions = [
   {
     slug: 'smart-routing',
     name: 'Smart Routing',
-    version: '1.2.0',
-    summary:
-      'Настройте раздельное туннелирование. Например, рабочие сайты можно открывать через туннель, а видеосервисы — напрямую.',
-    requirements:
-      'OpenWrt 25.12.7, fw4, nft и включённое расширение для туннеля версии 1.3.0 или новее. Для выбранного устройства должен быть настроен маршрут через туннель.',
+    version: null,
+    summary: 'Выбирайте, какие сайты открывать напрямую, а для каких использовать другой маршрут',
     setup: [
       'Откройте «Маршруты». Добавьте домены вручную или импортируйте правила из файла JSON или TXT.',
       'Проверьте список и число пропущенных записей. Можно задать до 128 правил. Для одного точного имени используйте префикс full:.',
@@ -71,3 +70,10 @@ export const extensions = [
     note: 'Запреты имеют приоритет. В строгом режиме прямые маршруты недоступны. Правила применяются к распознанным доменам, поэтому для прямых обращений по IP прогноз может отличаться.',
   },
 ] as const
+
+export type Extension = (typeof extensions)[number]
+export type PublishedExtension = Extract<Extension, { version: string }>
+
+export function moduleDownloadUrl(item: PublishedExtension) {
+  return `${modulesRepo}/releases/latest/download/home.${item.slug}.owh`
+}

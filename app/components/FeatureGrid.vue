@@ -159,7 +159,7 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-2">
           <Blocks class="mb-5 text-brand" />
           <h3>Расширения</h3>
-          <p>Добавьте фильтрацию рекламы, раздельное туннелирование или уведомления в Telegram.</p>
+          <p>Включите фильтр рекламы, настройте уведомления в Telegram или откройте панель с iPhone.</p>
           <NuxtLink
             class="inline-flex items-center gap-1 font-semibold text-accent hover:text-ink"
             to="/modules"

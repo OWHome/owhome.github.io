@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { ArrowDown, Plus, ArrowUpRight, CodeXml, ShieldCheck } from '@lucide/vue'
 import { animate, inView, scroll, stagger } from 'motion'
-import { faq, repo, useRelease } from '~/content'
+import { faq, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 useSiteSeo(
-  'OWHome — мониторинг сети и Wi-Fi на роутере OpenWrt с Mac',
-  'Следите за трафиком, Wi-Fi и устройствами на роутере OpenWrt с Mac. Прямое подключение по SSH без облачного аккаунта и телеметрии. Для macOS 14 и Apple Silicon.',
+  'OWHome — мониторинг домашней сети OpenWrt на Mac',
+  'OWHome подключается к роутеру по SSH. Следите за устройствами и трафиком, проверяйте Wi-Fi и находите причины сбоев. Расширения добавляют фильтр рекламы и уведомления.',
   'Домашняя сеть в одном окне',
 )
-const { download } = useRelease()
 const sections = [
   ['#how', 'Как работает'],
   ['#features', 'Возможности'],
@@ -68,11 +67,11 @@ useLandingMotion(
     <section class="intro text-center">
       <h1>Домашняя сеть <span class="shine">в одном окне</span></h1>
       <p>
-        Следите за трафиком, Wi-Fi и устройствами на роутере OpenWrt<br class="hidden sm:block" />
-        прямо с Mac. Без терминала и облака.
+        Следите за трафиком, устройствами и Wi-Fi прямо с Mac.<br class="hidden sm:block" />
+        OWHome подключается к роутеру OpenWrt по SSH без облака.
       </p>
       <div class="actions flex justify-center gap-3 sm:gap-4">
-        <a class="pill primary" :href="download"><AppleIcon /> Скачать для Mac</a>
+        <AppLink />
         <a class="pill" href="#how">Как работает <ArrowDown :size="18" /></a>
       </div>
       <ul class="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink">
@@ -135,7 +134,7 @@ useLandingMotion(
     </section>
     <section class="closing section text-center">
       <h2>Ваш OpenWrt <span class="shine">на Mac</span></h2>
-      <a class="pill primary mt-8" :href="download"><AppleIcon /> Скачать для Mac</a>
+      <AppLink class="mt-8" />
       <p class="mt-4 text-sm text-muted">macOS 14+ · Apple Silicon</p>
     </section>
   </div>

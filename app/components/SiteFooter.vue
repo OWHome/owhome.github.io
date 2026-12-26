@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ArrowUpRight } from '@lucide/vue'
-import { repo, useRelease } from '~/content'
-const { version } = useRelease()
+import { modulesRepo } from '#shared/extensions'
+import { repo } from '~/content'
+const { version } = useRuntimeConfig().public
 const groups = [
   {
     name: 'Продукт',
@@ -23,7 +24,8 @@ const groups = [
     name: 'Разработка',
     links: [
       ['/developers', 'Разработчикам'],
-      [repo, 'GitHub'],
+      [repo, 'Код приложения'],
+      [modulesRepo, 'Код расширений'],
     ],
   },
 ] as const
@@ -50,7 +52,7 @@ const groups = [
           :to="to"
           class="inline-flex items-center gap-1 text-muted hover:text-brand"
         >
-          {{ name }} <ArrowUpRight v-if="to === repo" :size="15" aria-hidden="true" />
+          {{ name }} <ArrowUpRight v-if="to.startsWith('https://')" :size="15" aria-hidden="true" />
         </NuxtLink>
       </nav>
     </div>

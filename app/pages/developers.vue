@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modulesRepo } from '#shared/extensions'
 import { repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
@@ -98,9 +99,10 @@ cd ~/owh-resources</code></pre>
     </template>
     <template #official>
       <p>
-        Официальные расширения собираются в отдельных репозиториях. Для них нужны доверенная рабочая
-        копия модуля, путь к OWHome и ключ соответствующего издателя. Выполните команды из папки модуля,
-        заменив пути своими.
+        Исходники официальных модулей собраны в <a :href="modulesRepo">репозитории расширений</a>.
+        Готовые подписанные файлы можно <NuxtLink to="/modules">скачать из каталога</NuxtLink>. Для
+        самостоятельной сборки официального пакета нужны исходники OWHome и ключ соответствующего
+        издателя. Выполните команды из папки модуля, заменив пути своими.
       </p>
       <pre><code>export OWH_HOME=/path/to/openwrt-home
 export OWH_KEY=/path/to/publisher.pem

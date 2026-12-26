@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { repo, useRelease } from '~/content'
+import { repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
-const { download } = useRelease()
+const { downloadUrl } = useRuntimeConfig().public
 const sections = {
-  install: 'Установка на Mac',
+  install: downloadUrl ? 'Установка на Mac' : 'Сборка на Mac',
   connect: 'Первое подключение',
   overview: 'Что проверить в обзоре',
   extensions: 'Установка расширений',
   help: 'Если нет данных',
 }
-const description = 'Как установить OWHome на Mac, подключить роутер по SSH и проверить домашнюю сеть.'
+const description = downloadUrl
+  ? 'Как установить OWHome на Mac, подключить роутер по SSH и добавить расширения.'
+  : 'Как собрать OWHome из исходников на Mac, подключиться к роутеру OpenWrt по SSH и установить расширения из файлов .owh.'
 useSiteSeo('Подключение роутера OpenWrt к Mac — инструкция OWHome', description, 'Как подключить роутер')
 </script>
 <template>
@@ -26,13 +28,20 @@ useSiteSeo('Подключение роутера OpenWrt к Mac — инстр�
         Понадобятся Mac с чипом Apple Silicon, macOS 14 или новее и роутер с уже установленной OpenWrt.
         Для чтения показателей нужен доступ по SSH с паролем.
       </p>
-      <ol>
-        <li><a :href="download">Скачайте OWHome для Mac</a>.</li>
-        <li>Откройте скачанный образ DMG и перетащите приложение в «Программы».</li>
-        <li>
-          Запустите OWHome из «Программ». Для работы приложения не нужны Node.js и отдельный SSH-клиент.
-        </li>
-      </ol>
+      <p v-if="downloadUrl"><a :href="downloadUrl">Скачайте OWHome для Mac</a>.</p>
+      <template v-else>
+        <p>
+          Соберите приложение из <a :href="repo + '#ru-mac'">исходников на GitHub</a>. Установите Xcode,
+          Node.js 24.12 или новее, pnpm 11 и версию Go из
+          <a :href="repo + '/blob/main/go.mod'">go.mod</a>.
+        </p>
+        <pre><code>git clone {{ repo }}.git
+cd openwrt-home
+pnpm install --frozen-lockfile
+LOCAL_PREVIEW=1 pnpm dmg</code></pre>
+        <p>Готовый образ появится в папке <code>release/</code> проекта.</p>
+      </template>
+      <p>Откройте образ DMG, перетащите OWHome в «Программы» и запустите приложение.</p>
     </template>
     <template #connect>
       <ol>
@@ -67,15 +76,25 @@ useSiteSeo('Подключение роутера OpenWrt к Mac — инстр�
       </p>
     </template>
     <template #extensions>
+      <ol>
+        <li>
+          В <NuxtLink to="/modules">каталоге расширений</NuxtLink> проверьте требования к роутеру и
+          скачайте нужные файлы <code>.owh</code>. Распаковывать их не нужно.
+        </li>
+        <li>
+          Подключитесь к роутеру в OWHome. Откройте «Расширения → Выбрать архивы» и выберите один или
+          несколько файлов.
+        </li>
+        <li>
+          Проверьте издателя и разрешения каждого пакета. Изменения на роутере приложение попросит
+          подтвердить отдельно.
+        </li>
+      </ol>
       <p>
-        После подключения откройте «Расширения → Выбрать архивы». Выберите подписанный файл
-        <code>.owh</code> или перетащите его в окно. Для каждого пакета проверьте издателя и
-        запрашиваемые права.
+        В OWHome 0.3.3 устанавливайте и обновляйте расширения из файлов. Кнопка GitHub в этой версии
+        приложения ведёт по старым адресам. Для обновления выберите файл с более новой версией модуля.
       </p>
-      <p>
-        Посмотрите <NuxtLink to="/modules">каталог расширений</NuxtLink> или подготовьте свой пакет по
-        <NuxtLink to="/developers#start">инструкции по созданию расширения</NuxtLink>.
-      </p>
+      <NuxtLink to="/developers#start">Как создать своё расширение →</NuxtLink>
     </template>
     <template #help>
       <p>

@@ -1,5 +1,5 @@
 import { siteUrlFor } from '#shared/siteUrl'
-import { faq } from './content'
+import { faq, repo } from './content'
 
 export function useSiteSeo(title: string, description: string, heading: string) {
   const { siteUrl, downloadUrl, version } = useRuntimeConfig().public
@@ -10,10 +10,7 @@ export function useSiteSeo(title: string, description: string, heading: string) 
   const url = siteUrl ? siteUrlFor(siteUrl, path) : undefined
   const section = path.split('/').pop() || 'home'
   const home = path === '/'
-  const shareTitle = home ? 'OWHome — OpenWrt на вашем Mac' : title
-  const shareDescription = home
-    ? 'Узнайте, кто подключён к Wi-Fi и куда уходит трафик. Попробуйте OWHome с виртуальным роутером прямо в браузере.'
-    : description
+  const shareTitle = home ? 'Мониторинг домашней сети OpenWrt на Mac' : title
   const [cover] = home
     ? defineOgImage(
         'Home',
@@ -31,13 +28,13 @@ export function useSiteSeo(title: string, description: string, heading: string) 
     description,
     robots: url ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
     ogTitle: shareTitle,
-    ogDescription: shareDescription,
+    ogDescription: description,
     ogUrl: url,
     ogSiteName: 'OWHome',
     ogType: 'website',
     ogLocale: 'ru_RU',
     twitterTitle: shareTitle,
-    twitterDescription: shareDescription,
+    twitterDescription: description,
   })
   useHead({
     link: url ? [{ rel: 'canonical', href: url }] : [],
@@ -59,6 +56,7 @@ export function useSiteSeo(title: string, description: string, heading: string) 
                     operatingSystem: 'macOS 14+',
                     processorRequirements: 'Apple Silicon',
                     applicationCategory: 'UtilitiesApplication',
+                    sameAs: repo,
                     downloadUrl: downloadUrl || undefined,
                     inLanguage: 'ru',
                   },

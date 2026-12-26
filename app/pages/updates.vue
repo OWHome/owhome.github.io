@@ -1,22 +1,20 @@
 <script setup lang="ts">
-import { ArrowUpRight } from '@lucide/vue'
-import { repo, useRelease } from '~/content'
 import { useSiteSeo } from '~/seo'
 
-const { version, download } = useRelease()
+const { version } = useRuntimeConfig().public
 const description =
-  'Что изменилось в OWHome для Mac. Выберите версию, чтобы посмотреть описание релиза и скачать сборку с GitHub.'
+  'Что изменилось в OWHome для Mac. История обновлений приложения, новые функции и изменения в настройках.'
 useSiteSeo('Обновления OWHome — история версий для Mac', description, 'История версий')
 const releases = [
   [
     '0.3.3',
     'Подключения и настройки',
-    'Telegram и iPhone получили отдельные вкладки в «Подключениях». Выбор темы, импорт снимка, отключение от роутера и резервные копии теперь в «Настройках». Для новых экранов подключений нужны расширения версии 1.3.0.',
+    'Telegram и iPhone получили отдельные вкладки в «Подключениях». Выбор темы, импорт снимка, отключение от роутера и резервные копии теперь в «Настройках». Для новых экранов подключений нужны расширения версии 1.3.0 или новее.',
   ],
   [
     '0.3.2',
     'Подсказки при входе',
-    'На экране подключения появились подсказки для адреса, пользователя и порта SSH. Установка AdBlock переехала в «Расширения».',
+    'На экране подключения появились подсказки для адреса, пользователя и порта SSH. «Фильтр рекламы» теперь устанавливается через «Расширения».',
   ],
   [
     '0.3.1',
@@ -59,14 +57,7 @@ const releases = [
       <div class="max-w-2xl">
         <h2 class="text-2xl md:text-3xl">{{ title }}</h2>
         <p class="my-4 leading-relaxed text-muted">{{ summary }}</p>
-        <a
-          :href="repo + '/releases/tag/v' + number"
-          class="inline-flex items-center gap-1 font-semibold text-brand hover:text-ink"
-          >Релиз {{ number }} на GitHub <ArrowUpRight :size="17"
-        /></a>
-        <div v-if="number === version" class="mt-6">
-          <a :href="download" class="pill primary"><AppleIcon /> Скачать для Mac</a>
-        </div>
+        <AppLink v-if="number === version" class="mt-2" />
       </div>
     </article>
   </div>
