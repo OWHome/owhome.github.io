@@ -2,7 +2,6 @@
 import { releasesUrl, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
-const { downloadUrl } = useRuntimeConfig().public
 const sections = {
   install: 'Установка на Mac',
   connect: 'Первое подключение',
@@ -27,8 +26,7 @@ useSiteSeo('Подключение роутера OpenWrt к Mac — инст�
         Понадобятся Mac с чипом Apple Silicon, macOS 14 или новее и роутер с уже установленной OpenWrt.
         Для чтения показателей нужен доступ по SSH с паролем
       </p>
-      <p v-if="downloadUrl"><a :href="downloadUrl">Скачайте OWHome для Mac</a></p>
-      <p v-else>
+      <p>
         Откройте <a :href="releasesUrl">релизы OWHome на GitHub</a> и выберите файл DMG в разделе Assets.
         Если готового образа нет, соберите его из исходников
       </p>
@@ -36,8 +34,9 @@ useSiteSeo('Подключение роутера OpenWrt к Mac — инст�
         <summary class="font-semibold text-brand">Как собрать OWHome из исходников</summary>
         <p>
           Соберите приложение из <a :href="repo + '#ru-mac'">исходников на GitHub</a>. Установите Xcode,
-          Node.js 24.12 или новее, pnpm 11 и версию Go
-          из <a :href="repo + '/blob/main/go.mod'">go.mod</a>
+          Node.js 24.12 или новее, pnpm 11 и версию Go из <a :href="repo + '/blob/main/go.mod'"
+            >go.mod</a
+          >
         </p>
         <pre><code>git clone {{ repo }}.git
 cd openwrt-home

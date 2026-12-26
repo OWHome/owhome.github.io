@@ -38,7 +38,6 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: origin ? new URL(baseURL, origin).href : '',
-      downloadUrl: `https://github.com/PerchikKirill/openwrt-home/releases/download/v${version}/OpenWrt-Home-${version}-arm64.dmg`,
       version,
       interactivePreview: true,
     },

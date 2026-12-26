@@ -1,8 +1,8 @@
 import { siteUrlFor } from '#shared/siteUrl'
-import { faq, repo } from './content'
+import { faq, releasesUrl, repo } from './content'
 
 export function useSiteSeo(title: string, description: string, heading: string) {
-  const { siteUrl, downloadUrl, version } = useRuntimeConfig().public
+  const { siteUrl, version } = useRuntimeConfig().public
   const path = useRoute().path.replace(/\/$/, '') || '/'
   const pageType = ['/features', '/updates', '/modules'].includes(path)
     ? 'CollectionPage'
@@ -57,7 +57,7 @@ export function useSiteSeo(title: string, description: string, heading: string) 
                     processorRequirements: 'Apple Silicon',
                     applicationCategory: 'UtilitiesApplication',
                     sameAs: repo,
-                    downloadUrl: downloadUrl || undefined,
+                    installUrl: releasesUrl,
                     inLanguage: 'ru',
                   },
                   {
