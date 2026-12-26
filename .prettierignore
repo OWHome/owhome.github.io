@@ -1,0 +1,4 @@
+.nuxt/
+.output/
+public/preview/
+pnpm-lock.yaml

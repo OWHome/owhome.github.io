@@ -1,0 +1,41 @@
+@theme {
+  --font-sans: 'Manrope Variable', sans-serif;
+  --color-brand: var(--brand);
+  --color-upload: var(--upload);
+  --color-stage: var(--stage);
+  --color-illustration: #192d24;
+  --color-glow: #d3e6ab;
+  --color-moss: #475f37;
+  --color-canopy: #33492b;
+}
+:root {
+  --ui-radius: 0.25rem;
+  --stage: #f6f7f3;
+  --brand: #506831;
+  --upload: #197673;
+  --ui-primary: var(--brand);
+  --ui-bg: #fff;
+  --ui-bg-muted: #eef1e8;
+  --ui-bg-elevated: #e6eadf;
+  --ui-bg-accented: #d9e0d0;
+  --ui-border: #dfe4d9;
+  --ui-text: #333c31;
+  --ui-text-highlighted: #1d281f;
+  --ui-text-muted: #606b5d;
+  --ui-text-dimmed: #687562;
+}
+:root.dark {
+  --stage: #171a17;
+  --brand: #b7d48b;
+  --upload: #78cbc1;
+  --ui-primary: var(--brand);
+  --ui-bg: #20241f;
+  --ui-bg-muted: #2a3028;
+  --ui-bg-elevated: #353d32;
+  --ui-bg-accented: #424b3d;
+  --ui-border: #343c32;
+  --ui-text: #dce2d7;
+  --ui-text-highlighted: #f4f6ef;
+  --ui-text-muted: #acb6a6;
+  --ui-text-dimmed: #a1ae99;
+}

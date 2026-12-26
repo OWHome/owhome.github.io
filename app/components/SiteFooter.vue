@@ -1,0 +1,61 @@
+<script setup lang="ts">
+import { ArrowUpRight } from '@lucide/vue'
+import { repo, useRelease } from '~/content'
+const { version } = useRelease()
+const groups = [
+  {
+    name: 'Продукт',
+    links: [
+      ['/features', 'Возможности'],
+      ['/modules', 'Расширения'],
+      ['/updates', 'Обновления'],
+    ],
+  },
+  {
+    name: 'Помощь',
+    links: [
+      ['/guide', 'Документация'],
+      ['/compatibility', 'Совместимость'],
+      ['/#faq', 'Частые вопросы'],
+    ],
+  },
+  {
+    name: 'Разработка',
+    links: [
+      ['/developers', 'Разработчикам'],
+      [repo, 'GitHub'],
+    ],
+  },
+] as const
+</script>
+<template>
+  <footer class="border-t border-line">
+    <div
+      class="wrap grid grid-cols-2 gap-x-4 gap-y-8 py-12 sm:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]"
+    >
+      <div class="col-span-full lg:col-span-1">
+        <Brand />
+        <p class="mt-3 text-sm text-muted">Версия {{ version }} · macOS 14+</p>
+      </div>
+      <nav
+        v-for="group in groups"
+        :key="group.name"
+        :aria-label="group.name"
+        class="flex flex-col items-start gap-3 text-sm"
+      >
+        <strong class="mb-1">{{ group.name }}</strong>
+        <NuxtLink
+          v-for="[to, name] in group.links"
+          :key="to"
+          :to="to"
+          class="inline-flex items-center gap-1 text-muted hover:text-brand"
+        >
+          {{ name }} <ArrowUpRight v-if="to === repo" :size="15" aria-hidden="true" />
+        </NuxtLink>
+      </nav>
+    </div>
+    <p class="wrap border-t border-line py-6 text-sm text-muted">
+      Независимый проект, не связанный с командой OpenWrt.
+    </p>
+  </footer>
+</template>
