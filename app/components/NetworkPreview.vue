@@ -20,7 +20,7 @@ const src = baseURL + 'preview/tools/showcase.html'
 const desktop = computed(() => !expanded.value && width.value >= 820)
 let observer: ResizeObserver
 onMounted(() => {
-  width.value = viewport.value!.getBoundingClientRect().width
+  width.value = viewport.value!.clientWidth
   observer = new ResizeObserver(([entry]) => {
     if (entry) width.value = entry.contentRect.width
   })
@@ -36,18 +36,24 @@ watch(enabled, () => {
   failed.value = false
 })
 
-function toggleDialog() {
+function setExpanded(open: boolean) {
   const el = dialog.value
-  if (!el) return
-  if (el.open) return el.close()
-  inlineHeight.value = el.getBoundingClientRect().height
-  el.showModal()
+  if (!el || el.open === open) return
+
+  if (open) {
+    inlineHeight.value = el.offsetHeight
+    el.showModal()
+  } else {
+    el.close()
+    inlineHeight.value = undefined
+    width.value = viewport.value!.clientWidth
+  }
 }
 
 function frameKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && !event.defaultPrevented && dialog.value?.open) {
     event.preventDefault()
-    dialog.value.close()
+    setExpanded(false)
   }
 }
 
@@ -73,7 +79,8 @@ function loaded() {
       ref="dialog"
       class="window"
       aria-label="OWHome с виртуальным роутером"
-      @click.self="dialog?.close()"
+      @click.self="setExpanded(false)"
+      @cancel.prevent="setExpanded(false)"
       @close="inlineHeight = undefined"
     >
       <div
@@ -86,7 +93,7 @@ function loaded() {
           type="button"
           :aria-haspopup="expanded ? undefined : 'dialog'"
           class="absolute right-1 inline-flex h-9 min-w-10 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold text-muted hover:bg-panel hover:text-accent"
-          @click="toggleDialog"
+          @click="setExpanded(!expanded)"
         >
           <span class="max-sm:sr-only">{{ expanded ? 'Закрыть' : 'Развернуть' }}</span>
           <X v-if="expanded" :size="18" aria-hidden="true" />
