@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 import { sitePaths } from './shared/sitePaths'
 
+const version = '0.3.4'
 const origin = process.env.NUXT_SITE_URL
 const baseURL = process.env.NUXT_APP_BASE_URL || '/'
 
@@ -37,8 +38,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: origin ? new URL(baseURL, origin).href : '',
-      downloadUrl: '',
-      version: '0.3.3',
+      downloadUrl: `https://github.com/PerchikKirill/openwrt-home/releases/download/v${version}/OpenWrt-Home-${version}-arm64.dmg`,
+      version,
       interactivePreview: true,
     },
   },
