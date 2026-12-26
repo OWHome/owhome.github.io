@@ -4,8 +4,8 @@ import { Activity, ArrowUpRight, Blocks, Laptop, Smartphone, Tv, Wifi } from '@l
 import { animate, inView, stagger } from 'motion'
 
 const devices = [
-  { icon: Laptop, name: 'MacBook Pro', connection: '5 ГГц' },
-  { icon: Smartphone, name: 'iPhone', connection: '2,4 ГГц' },
+  { icon: Laptop, name: 'MacBook Pro', connection: '5 ГГц' },
+  { icon: Smartphone, name: 'iPhone', connection: '2,4 ГГц' },
   { icon: Tv, name: 'Apple TV', connection: 'LAN' },
 ]
 const diagnostics = [
@@ -79,7 +79,7 @@ useLandingMotion(grid, () => {
     <div class="wrap section">
       <p class="kicker">Возможности</p>
       <div class="flex flex-wrap items-end justify-between gap-5">
-        <h2>Что происходит в сети?</h2>
+        <h2>Что происходит в сети?</h2>
         <NuxtLink
           to="/features"
           class="inline-flex items-center gap-1 font-semibold text-brand hover:text-ink"
@@ -90,8 +90,8 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-3">
           <h3>Кто подключён</h3>
           <p>
-            Найдите устройство по имени, IP или MAC. Дайте ему понятное имя, чтобы узнать в следующий
-            раз.
+            Найдите устройство по имени, IP или MAC. Дайте ему понятное имя, чтобы узнать в следующий
+            раз
           </p>
           <div class="devices grid grid-cols-3 gap-2">
             <div v-for="d in devices" :key="d.name" class="mini">
@@ -103,8 +103,8 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-3">
           <h3>Куда уходит трафик</h3>
           <p>
-            Смотрите скорость загрузки и отдачи. Включите учёт на роутере, чтобы сравнить расход
-            устройств за сутки и месяц.
+            Смотрите скорость загрузки и отдачи. Включите учёт на роутере, чтобы сравнить расход
+            устройств за сутки и месяц
           </p>
           <div class="bars flex h-24 items-end gap-[1%]" aria-hidden="true">
             <i
@@ -120,12 +120,12 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-2">
           <Wifi class="mb-5 text-accent" />
           <h3>Сигнал Wi-Fi</h3>
-          <p>Сравните сигнал и загрузку каналов по данным драйвера роутера.</p>
+          <p>Сравните сигнал и загрузку каналов по данным драйвера роутера</p>
           <div class="bands">
             <div
               v-for="([band, db], i) of [
-                ['5 ГГц', '−42 дБм'],
-                ['2,4 ГГц', '−68 дБм'],
+                ['5 ГГц', '−42 дБм'],
+                ['2,4 ГГц', '−68 дБм'],
               ]"
               :key="band"
               class="mt-4"
@@ -145,7 +145,7 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-2">
           <Activity class="mb-5 text-signal" />
           <h3>Диагностика</h3>
-          <p>Проверьте, где возникает задержка, от домашнего шлюза до ответа DNS.</p>
+          <p>Проверьте, где возникает задержка, от домашнего шлюза до ответа DNS</p>
           <div class="diagnostics">
             <div
               v-for="[name, value] in diagnostics"
@@ -159,7 +159,7 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-2">
           <Blocks class="mb-5 text-brand" />
           <h3>Расширения</h3>
-          <p>Включите фильтр рекламы, настройте уведомления в Telegram или откройте панель с iPhone.</p>
+          <p>Включите фильтр рекламы, настройте уведомления в Telegram или откройте панель с iPhone</p>
           <NuxtLink
             class="inline-flex items-center gap-1 font-semibold text-accent hover:text-ink"
             to="/modules"

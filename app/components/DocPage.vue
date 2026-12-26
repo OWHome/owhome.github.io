@@ -22,7 +22,7 @@ defineProps<{
             <slot :name="id" />
           </section>
           <NuxtLink class="inline-flex items-center gap-2" to="/"
-            ><ArrowLeft :size="17" /> На главную</NuxtLink
+            ><ArrowLeft :size="17" /> На главную</NuxtLink
           >
         </div>
       </div>

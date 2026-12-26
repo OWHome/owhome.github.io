@@ -32,13 +32,13 @@ useSiteSeo(title, item.summary, item.name)
       <div class="leading-relaxed">
         <p class="text-xl leading-relaxed">{{ item.summary }}</p>
         <ExtensionDownload v-if="item.version" :item="item" class="mt-6" />
-        <h2 class="mt-10 mb-5 text-3xl">Как настроить</h2>
+        <h2 class="mt-10 mb-5 text-3xl">Как настроить</h2>
         <p v-if="item.version">
-          Сохраните резервную копию роутера и
-          <NuxtLink to="/guide#extensions" class="font-semibold text-brand hover:underline"
+          Сохраните резервную копию роутера
+          и <NuxtLink to="/guide#extensions" class="font-semibold text-brand hover:underline"
             >установите пакет</NuxtLink
           >
-          <code class="break-all text-sm">{{ moduleFilename(item) }}</code>.
+          <code class="break-all text-sm">{{ moduleFilename(item) }}</code>
         </p>
         <ol
           class="my-7 list-decimal space-y-4 pl-5 text-[var(--ui-text)] marker:font-bold marker:text-brand"

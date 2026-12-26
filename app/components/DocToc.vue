@@ -52,11 +52,11 @@ onMounted(() => {
 <template>
   <nav
     ref="toc"
-    aria-label="На этой странице"
+    aria-label="На этой странице"
     class="sticky top-0 z-10 bg-base/95 text-[15px] backdrop-blur md:top-10 md:bg-transparent md:backdrop-blur-none"
     @keydown.esc="escape"
   >
-    <p class="mb-3 hidden font-bold md:block">На этой странице</p>
+    <p class="mb-3 hidden font-bold md:block">На этой странице</p>
     <button
       ref="trigger"
       class="flex h-14 w-full items-center gap-3 border-b border-line font-bold md:hidden"
@@ -65,7 +65,7 @@ onMounted(() => {
       @click="open = !open"
     >
       <List class="text-brand" :size="19" aria-hidden="true" />
-      <span class="truncate">{{ open ? 'На этой странице' : entries[active]?.[1] }}</span>
+      <span class="truncate">{{ open ? 'На этой странице' : entries[active]?.[1] }}</span>
       <ChevronDown
         :size="18"
         class="ml-auto transition-transform"
@@ -95,7 +95,7 @@ onMounted(() => {
         >
       </div>
       <a :href="source" class="mt-4 ml-5 inline-flex items-center gap-1 text-accent hover:text-ink"
-        >Исходники на GitHub <ArrowUpRight :size="16"
+        >Исходники на GitHub <ArrowUpRight :size="16"
       /></a>
     </div>
   </nav>

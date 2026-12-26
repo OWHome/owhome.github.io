@@ -5,12 +5,12 @@ import { faq, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 useSiteSeo(
-  'OWHome — мониторинг домашней сети OpenWrt на Mac',
-  'OWHome подключается к роутеру по SSH. Следите за устройствами и трафиком, проверяйте Wi-Fi и находите причины сбоев. Расширения добавляют фильтр рекламы и уведомления.',
-  'Домашняя сеть в одном окне',
+  'OWHome — мониторинг домашней сети OpenWrt на Mac',
+  'OWHome подключается к роутеру по SSH. Следите за устройствами и трафиком, проверяйте Wi-Fi и находите причины сбоев. Расширения добавляют фильтр рекламы и уведомления',
+  'Домашняя сеть в одном окне',
 )
 const sections = [
-  ['#how', 'Как работает'],
+  ['#how', 'Как работает'],
   ['#features', 'Возможности'],
   ['#faq', 'Частые вопросы'],
 ] as const
@@ -65,18 +65,18 @@ useLandingMotion(
   <div ref="landing">
     <SignalWaves />
     <section class="intro text-center">
-      <h1>Домашняя сеть <span class="shine">в одном окне</span></h1>
+      <h1>Домашняя сеть <span class="shine">в одном окне</span></h1>
       <p>
-        Следите за трафиком, устройствами и Wi-Fi прямо с Mac.<br class="hidden sm:block" />
-        OWHome подключается к роутеру OpenWrt по SSH без облака.
+        Следите за трафиком, устройствами и Wi-Fi прямо с Mac.<br class="hidden sm:block" />
+        OWHome подключается к роутеру OpenWrt по SSH без облака
       </p>
       <div class="actions flex justify-center gap-3 sm:gap-4">
         <AppLink />
-        <a class="pill" href="#how">Как работает <ArrowDown :size="18" /></a>
+        <a class="pill" href="#how">Как работает <ArrowDown :size="18" /></a>
       </div>
       <ul class="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink">
         <li class="flex items-center gap-2">
-          <ShieldCheck class="text-brand" :size="18" aria-hidden="true" /> Мы не собираем данные вашей
+          <ShieldCheck class="text-brand" :size="18" aria-hidden="true" /> Мы не собираем данные вашей
           сети
         </li>
         <li>
@@ -88,7 +88,7 @@ useLandingMotion(
     </section>
     <NetworkPreview />
     <nav
-      aria-label="На этой странице"
+      aria-label="На этой странице"
       class="wrap relative mt-7 flex flex-col items-center justify-center gap-x-8 text-sm font-semibold text-muted sm:flex-row"
     >
       <a
@@ -107,7 +107,7 @@ useLandingMotion(
         <p class="kicker">Поддержка</p>
         <h2>Частые вопросы</h2>
         <NuxtLink class="inline-flex items-center gap-2 text-accent mt-6 hover:text-ink" to="/guide"
-          >Инструкция по подключению <ArrowUpRight :size="18"
+          >Инструкция по подключению <ArrowUpRight :size="18"
         /></NuxtLink>
       </div>
       <div class="border-t border-line">
@@ -133,7 +133,7 @@ useLandingMotion(
       </div>
     </section>
     <section class="closing section text-center">
-      <h2>Ваш OpenWrt <span class="shine">на Mac</span></h2>
+      <h2>Ваш OpenWrt <span class="shine">на Mac</span></h2>
       <AppLink class="mt-8" />
       <p class="mt-4 text-sm text-muted">macOS 14+ · Apple Silicon</p>
     </section>

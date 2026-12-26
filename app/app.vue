@@ -21,7 +21,7 @@ const links = [
 </script>
 <template>
   <div id="top" class="relative isolate" @keydown.esc="menuOpen = false">
-    <a class="sr-only focus:not-sr-only" href="#main">К содержанию</a>
+    <a class="sr-only focus:not-sr-only" href="#main">К содержанию</a>
     <header class="wrap relative z-10 flex items-center justify-between border-b border-line">
       <Brand @click="menuOpen = false" />
       <div id="site-menu" class="menu" :class="{ open: menuOpen }">

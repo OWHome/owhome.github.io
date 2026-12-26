@@ -5,21 +5,21 @@ import { animate, inView, scroll } from 'motion'
 const steps = [
   {
     title: 'Укажите адрес роутера',
-    text: 'Откройте OWHome в домашней сети. Введите локальный адрес или имя роутера. Порт и пользователя можно изменить в параметрах SSH.',
+    text: 'Откройте OWHome в домашней сети. Введите локальный адрес или имя роутера. Порт и пользователя можно изменить в параметрах SSH',
     icon: Wifi,
     label: 'Домашняя сеть',
     status: '192.168.1.1',
   },
   {
     title: 'Подтвердите подключение',
-    text: 'Сверьте отпечаток ключа роутера и введите пароль в системном окне Mac. Для мониторинга достаточно прямого подключения по SSH.',
+    text: 'Сверьте отпечаток ключа роутера и введите пароль в системном окне Mac. Для мониторинга достаточно прямого подключения по SSH',
     icon: LockKeyhole,
-    label: 'Соединение по SSH',
+    label: 'Соединение по SSH',
     status: 'Подключено',
   },
   {
-    title: 'Следите за сетью',
-    text: 'В обзоре появятся устройства, график трафика и состояние роутера. Пока окно открыто, показатели обновляются каждые 15 секунд.',
+    title: 'Следите за сетью',
+    text: 'В обзоре появятся устройства, график трафика и состояние роутера. Пока окно открыто, показатели обновляются каждые 15 секунд',
     icon: Activity,
     label: 'Обзор сети',
     status: 'Данные получены',
@@ -72,8 +72,8 @@ useLandingMotion(diagram, (el) => {
 </script>
 <template>
   <section id="how" class="wrap section">
-    <p class="kicker">Как работает</p>
-    <h2>От подключения <span class="shine">до обзора сети</span></h2>
+    <p class="kicker">Как работает</p>
+    <h2>От подключения <span class="shine">до обзора сети</span></h2>
     <div class="mt-10 grid items-start gap-8 md:grid-cols-2 md:gap-16">
       <div ref="diagram" class="diagram surface" aria-hidden="true">
         <div class="flex items-center justify-between border-b border-line px-6 py-4">

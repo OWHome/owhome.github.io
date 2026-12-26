@@ -60,7 +60,7 @@ defineProps<{ subtitle: string }>()
           background-clip: text;
           color: transparent;
         "
-        >в одном окне</span
+        >в одном окне</span
       >
     </div>
     <div

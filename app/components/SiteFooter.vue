@@ -57,7 +57,7 @@ const groups = [
       </nav>
     </div>
     <p class="wrap border-t border-line py-6 text-sm text-muted">
-      Независимый проект, не связанный с командой OpenWrt.
+      Независимый проект, не связанный с командой OpenWrt
     </p>
   </footer>
 </template>

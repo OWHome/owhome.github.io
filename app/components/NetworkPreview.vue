@@ -78,7 +78,7 @@ function loaded() {
     <dialog
       ref="dialog"
       class="window"
-      aria-label="OWHome с виртуальным роутером"
+      aria-label="OWHome с виртуальным роутером"
       @click.self="setExpanded(false)"
       @cancel.prevent="setExpanded(false)"
       @close="inlineHeight = undefined"
@@ -109,7 +109,7 @@ function loaded() {
             height="790"
             class="w-full"
             fetchpriority="high"
-            alt="Обзор домашней сети в OWHome. К роутеру OpenWrt One подключено семь устройств. На графике видна скорость загрузки и отдачи за последние десять минут."
+            alt="Обзор домашней сети в OWHome. К роутеру OpenWrt One подключено семь устройств. На графике видна скорость загрузки и отдачи за последние десять минут"
           />
         </picture>
         <div
@@ -125,7 +125,7 @@ function loaded() {
           ref="frame"
           loading="lazy"
           :src="src"
-          title="OWHome с виртуальным роутером. Можно переключать вкладки"
+          title="OWHome с виртуальным роутером. Можно переключать вкладки"
           class="absolute left-0 top-0 origin-top-left border-0 motion-safe:transition-opacity"
           :class="{ 'pointer-events-none opacity-0': !ready }"
           :inert="!ready"
