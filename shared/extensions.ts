@@ -74,6 +74,11 @@ export const extensions = [
 export type Extension = (typeof extensions)[number]
 export type PublishedExtension = Extract<Extension, { version: string }>
 
+export function moduleFilename(item: PublishedExtension) {
+  const name = item.slug === 'adblock' ? 'adfilter' : item.slug
+  return `home.${name}.owh`
+}
+
 export function moduleDownloadUrl(item: PublishedExtension) {
-  return `${modulesRepo}/releases/latest/download/home.${item.slug}.owh`
+  return `${modulesRepo}/releases/latest/download/${moduleFilename(item)}`
 }

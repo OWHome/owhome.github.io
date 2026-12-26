@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft } from '@lucide/vue'
-import { extensions } from '#shared/extensions'
+import { extensions, moduleFilename } from '#shared/extensions'
 import { useSiteSeo } from '~/seo'
 
 const slug = useRoute().params.slug
@@ -38,7 +38,7 @@ useSiteSeo(title, item.summary, item.name)
           <NuxtLink to="/guide#extensions" class="font-semibold text-brand hover:underline"
             >установите пакет</NuxtLink
           >
-          <code class="break-all text-sm">home.{{ item.slug }}.owh</code>.
+          <code class="break-all text-sm">{{ moduleFilename(item) }}</code>.
         </p>
         <ol
           class="my-7 list-decimal space-y-4 pl-5 text-[var(--ui-text)] marker:font-bold marker:text-brand"
