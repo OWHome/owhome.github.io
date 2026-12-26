@@ -2,10 +2,25 @@ import tailwindcss from '@tailwindcss/vite'
 
 import { sitePaths } from './shared/sitePaths'
 
+const origin = process.env.NUXT_SITE_URL
+const baseURL = process.env.NUXT_APP_BASE_URL || '/'
+
 export default defineNuxtConfig({
+  modules: ['@nuxt/fonts', 'nuxt-og-image'],
+  site: { name: 'OWHome', url: origin },
+  fonts: {
+    provider: 'npm',
+    families: [
+      { name: 'Manrope Variable', global: true, weights: [600, 800], subsets: ['latin', 'cyrillic'] },
+    ],
+  },
+  ogImage: {
+    defaults: { width: 1200, height: 630, extension: 'jpeg', emojis: false },
+    includeTwitter: true,
+  },
   compatibilityDate: '2026-01-01',
   devtools: { enabled: false },
-  css: ['@fontsource-variable/manrope', '~/assets/main.css'],
+  css: ['~/assets/main.css'],
   vite: { plugins: [tailwindcss()] },
   app: {
     head: {
@@ -13,14 +28,19 @@ export default defineNuxtConfig({
       link: [
         {
           rel: 'icon',
-          href: (process.env.NUXT_APP_BASE_URL || '/') + 'mark.svg',
+          href: baseURL + 'mark.svg',
           type: 'image/svg+xml',
         },
       ],
     },
   },
   runtimeConfig: {
-    public: { siteUrl: '', downloadUrl: '', version: '0.3.3', interactivePreview: true },
+    public: {
+      siteUrl: origin ? new URL(baseURL, origin).href : '',
+      downloadUrl: '',
+      version: '0.3.3',
+      interactivePreview: true,
+    },
   },
   nitro: {
     prerender: { routes: [...sitePaths, '/robots.txt', '/sitemap.xml'] },

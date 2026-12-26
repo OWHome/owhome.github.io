@@ -11,7 +11,7 @@ const sections = {
 }
 const description =
   'Что понадобится для подключения к OWHome и какие функции зависят от прошивки, оборудования и настроек сети.'
-useSiteSeo('Совместимость OWHome с Mac и роутерами OpenWrt', description)
+useSiteSeo('Совместимость OWHome с Mac и роутерами OpenWrt', description, 'Совместимость')
 </script>
 <template>
   <DocPage

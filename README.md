@@ -19,7 +19,8 @@ pnpm dev
 - `app/components` — навигация, оглавление, окно приложения и другие общие компоненты.
 - `shared/extensions.ts` — описание и версии расширений. Маршруты из `shared/sitePaths.ts` используются при генерации страниц и карты сайта.
 - `public/preview` — готовая браузерная сборка пяти экранов OWHome. Виртуальный роутер использует вымышленные данные и не подключается по SSH. При обновлении превью заменяйте каталог целиком, сохраняя точку входа `tools/showcase.html` и относительные пути к ресурсам.
-- `public/screens` — снимки интерфейса в двух темах. Обзор и карточка для соцсетей лежат в `public`.
+- `public/screens` — снимки интерфейса в двух темах. Обзор лежит в `public`.
+- `app/components/OgImage` — шаблоны обложек для ссылок. При сборке `nuxt-og-image` создаёт JPEG 1200 × 630 для каждой страницы. Короткий заголовок передаётся третьим аргументом `useSiteSeo`. Для новой страницы можно добавить иконку в `Network.takumi.vue`.
 
 Кнопки скачивания ведут на [страницу выпусков приложения](https://github.com/PerchikKirill/openwrt-home/releases). При выходе версии обновите `runtimeConfig.public.version` в `nuxt.config.ts` и добавьте запись в `app/pages/updates.vue`.
 
@@ -32,13 +33,13 @@ pnpm dev
 ```sh
 pnpm typecheck
 NUXT_APP_BASE_URL=/openwrt-home-site/ \
-NUXT_PUBLIC_SITE_URL=https://perchikkirill.github.io/openwrt-home-site/ \
+NUXT_SITE_URL=https://perchikkirill.github.io \
 pnpm generate
 ```
 
 Для другого домена или локальной разработки можно скопировать `.env.example` в `.env`. Значения для статического сайта задайте перед генерацией.
 
 - `NUXT_APP_BASE_URL` — путь размещения с завершающим слешем. По умолчанию используется корень сайта.
-- `NUXT_PUBLIC_SITE_URL` — полный URL сайта с путём проекта для canonical, Open Graph и sitemap. Без него индексация отключена.
+- `NUXT_SITE_URL` — протокол и домен без пути. Nuxt добавляет `NUXT_APP_BASE_URL` к адресам страниц и изображений. Без него индексация отключена.
 - `NUXT_PUBLIC_DOWNLOAD_URL` — альтернативный адрес загрузки приложения.
 - `NUXT_PUBLIC_INTERACTIVE_PREVIEW=false` — показывать снимок экрана вместо интерактивного окна.

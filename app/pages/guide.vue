@@ -11,7 +11,7 @@ const sections = {
   help: 'Если нет данных',
 }
 const description = 'Как установить OWHome на Mac, подключить роутер по SSH и проверить домашнюю сеть.'
-useSiteSeo('Подключение роутера OpenWrt к Mac — инструкция OWHome', description)
+useSiteSeo('Подключение роутера OpenWrt к Mac — инструкция OWHome', description, 'Как подключить роутер')
 </script>
 <template>
   <DocPage

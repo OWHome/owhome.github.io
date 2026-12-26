@@ -6,7 +6,7 @@ import { useSiteSeo } from '~/seo'
 const { version, download } = useRelease()
 const description =
   'Что изменилось в OWHome для Mac. Выберите версию, чтобы посмотреть описание релиза и скачать сборку с GitHub.'
-useSiteSeo('Обновления OWHome — история версий для Mac', description)
+useSiteSeo('Обновления OWHome — история версий для Mac', description, 'История версий')
 const releases = [
   [
     '0.3.3',

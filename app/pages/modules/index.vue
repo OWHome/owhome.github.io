@@ -5,7 +5,7 @@ import { useSiteSeo } from '~/seo'
 
 const description =
   'Добавьте в OWHome нужные функции. Расширения поставляются отдельно от приложения в подписанных файлах .owh.'
-useSiteSeo('Расширения OWHome — каталог и требования к роутеру', description)
+useSiteSeo('Расширения OWHome — каталог и требования к роутеру', description, 'Расширения')
 </script>
 <template>
   <div class="wrap pb-20">

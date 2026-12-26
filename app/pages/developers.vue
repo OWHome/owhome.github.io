@@ -12,7 +12,7 @@ const sections = {
 }
 const description =
   'Создайте расширение на примере «Ресурсы роутера». Подготовьте манифест, подпишите пакет .owh и проверьте его перед установкой.'
-useSiteSeo('Создание расширений — OWHome SDK v1', description)
+useSiteSeo('Создание расширений — OWHome SDK v1', description, 'Создание расширений')
 </script>
 <template>
   <DocPage

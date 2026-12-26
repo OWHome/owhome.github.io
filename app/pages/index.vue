@@ -7,6 +7,7 @@ import { useSiteSeo } from '~/seo'
 useSiteSeo(
   'OWHome — мониторинг сети и Wi-Fi на роутере OpenWrt с Mac',
   'Следите за трафиком, Wi-Fi и устройствами на роутере OpenWrt с Mac. Прямое подключение по SSH без облачного аккаунта и телеметрии. Для macOS 14 и Apple Silicon.',
+  'Домашняя сеть в одном окне',
 )
 const { download } = useRelease()
 const sections = [

@@ -1,29 +1,43 @@
 import { siteUrlFor } from '#shared/siteUrl'
 import { faq } from './content'
 
-export function useSiteSeo(title: string, description: string) {
+export function useSiteSeo(title: string, description: string, heading: string) {
   const { siteUrl, downloadUrl, version } = useRuntimeConfig().public
   const path = useRoute().path.replace(/\/$/, '') || '/'
   const pageType = ['/features', '/updates', '/modules'].includes(path)
     ? 'CollectionPage'
     : 'TechArticle'
   const url = siteUrl ? siteUrlFor(siteUrl, path) : undefined
-  const image = siteUrl ? siteUrlFor(siteUrl, 'social.jpg') : undefined
+  const section = path.split('/').pop() || 'home'
+  const home = path === '/'
+  const shareTitle = home ? 'OWHome — OpenWrt на вашем Mac' : title
+  const shareDescription = home
+    ? 'Узнайте, кто подключён к Wi-Fi и куда уходит трафик. Попробуйте OWHome с виртуальным роутером прямо в браузере.'
+    : description
+  const [cover] = home
+    ? defineOgImage(
+        'Home',
+        { subtitle: 'Следите за сетью OpenWrt прямо с Mac' },
+        { alt: 'OWHome — ' + heading + '. Обзор сети на Mac.' },
+      )
+    : defineOgImage(
+        'Network',
+        { section, heading, light: path.startsWith('/modules/') },
+        { alt: 'OWHome — ' + heading },
+      )
+  const image = siteUrl && cover ? new URL(cover, siteUrl).href : undefined
   useSeoMeta({
     title,
     description,
     robots: url ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
-    ogTitle: title,
-    ogDescription: description,
+    ogTitle: shareTitle,
+    ogDescription: shareDescription,
     ogUrl: url,
-    ogImage: image,
     ogSiteName: 'OWHome',
     ogType: 'website',
     ogLocale: 'ru_RU',
-    twitterCard: 'summary_large_image',
-    twitterImage: image,
-    twitterTitle: title,
-    twitterDescription: description,
+    twitterTitle: shareTitle,
+    twitterDescription: shareDescription,
   })
   useHead({
     link: url ? [{ rel: 'canonical', href: url }] : [],

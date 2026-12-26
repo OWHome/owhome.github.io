@@ -6,7 +6,7 @@ import { useSiteSeo } from '~/seo'
 const slug = useRoute().params.slug
 const item = extensions.find((entry) => entry.slug === slug)
 if (!item) throw createError({ statusCode: 404, statusMessage: 'Extension not found' })
-useSiteSeo(item.name + ' — расширение OWHome', item.summary)
+useSiteSeo(item.name + ' — расширение OWHome', item.summary, item.name)
 </script>
 <template>
   <article class="wrap pb-20">
