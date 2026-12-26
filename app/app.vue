@@ -3,14 +3,13 @@ import { Menu, Moon, Sun, X } from '@lucide/vue'
 
 const menuOpen = ref(false)
 const route = useRoute()
-const theme = useCookie<'light' | 'dark'>('owh-theme', {
-  default: () => 'light',
-  maxAge: 60 * 60 * 24 * 365,
-  sameSite: 'lax',
-})
-const isDark = computed(() => theme.value === 'dark')
+const { isDark, nextMode, toggleTheme } = useSiteTheme()
+const themeLabels = {
+  system: 'Использовать тему системы',
+  light: 'Включить светлую тему',
+  dark: 'Включить тёмную тему',
+}
 provide('isDark', isDark)
-useHead(() => ({ htmlAttrs: { class: isDark.value ? 'dark' : 'light' } }))
 useSeoMeta({ themeColor: () => (isDark.value ? '#171a17' : '#f6f7f3') })
 const links = [
   ['/features', 'Возможности'],
@@ -47,7 +46,8 @@ const links = [
           class="header-action"
           aria-label="Тёмная тема"
           :aria-pressed="isDark"
-          @click="theme = isDark ? 'light' : 'dark'"
+          :title="themeLabels[nextMode]"
+          @click="toggleTheme"
         >
           <Sun v-if="isDark" :size="20" /><Moon v-else :size="20" />
         </button>
