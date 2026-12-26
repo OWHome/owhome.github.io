@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Menu, Moon, Sun, X } from '@lucide/vue'
 
-const { downloadUrl } = useRuntimeConfig().public
 const menuOpen = ref(false)
 const route = useRoute()
 const theme = useCookie<'light' | 'dark'>('owh-theme', {
@@ -37,16 +36,13 @@ const links = [
             {{ name }}
           </NuxtLink>
         </nav>
-        <div
-          class="mt-2 flex items-center justify-between border-t border-line pt-2 lg:hidden"
-          :class="{ 'min-[465px]:hidden': !downloadUrl }"
-        >
-          <GitHubLink v-if="downloadUrl" />
+        <div class="mt-2 flex items-center justify-between border-t border-line pt-2 lg:hidden">
+          <GitHubLink />
           <AppLink compact class="menu-download" />
         </div>
       </div>
       <div class="ml-auto flex items-center gap-2 lg:ml-0">
-        <GitHubLink v-if="downloadUrl" class="hidden lg:grid" />
+        <GitHubLink class="hidden lg:grid" />
         <button
           class="header-action"
           aria-label="Тёмная тема"

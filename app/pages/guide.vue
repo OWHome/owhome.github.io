@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { repo } from '~/content'
+import { releasesUrl, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 const { downloadUrl } = useRuntimeConfig().public
 const sections = {
-  install: downloadUrl ? 'Установка на Mac' : 'Сборка на Mac',
+  install: 'Установка на Mac',
   connect: 'Первое подключение',
   overview: 'Что проверить в обзоре',
   extensions: 'Установка расширений',
   help: 'Если нет данных',
 }
-const description = downloadUrl
-  ? 'Как установить OWHome на Mac, подключить роутер по SSH и добавить расширения.'
-  : 'Как собрать OWHome из исходников на Mac, подключиться к роутеру OpenWrt по SSH и установить расширения из файлов .owh.'
+const description =
+  'Как установить OWHome на Mac, подключить роутер по SSH и добавить расширения из файлов .owh.'
 useSiteSeo('Подключение роутера OpenWrt к Mac — инструкция OWHome', description, 'Как подключить роутер')
 </script>
 <template>
@@ -29,7 +28,12 @@ useSiteSeo('Подключение роутера OpenWrt к Mac — инстр�
         Для чтения показателей нужен доступ по SSH с паролем.
       </p>
       <p v-if="downloadUrl"><a :href="downloadUrl">Скачайте OWHome для Mac</a>.</p>
-      <template v-else>
+      <p v-else>
+        Откройте <a :href="releasesUrl">релизы OWHome на GitHub</a> и выберите файл DMG в разделе Assets.
+        Если готового образа нет, соберите его из исходников.
+      </p>
+      <details>
+        <summary class="font-semibold text-brand">Как собрать OWHome из исходников</summary>
         <p>
           Соберите приложение из <a :href="repo + '#ru-mac'">исходников на GitHub</a>. Установите Xcode,
           Node.js 24.12 или новее, pnpm 11 и версию Go из
@@ -40,7 +44,7 @@ cd openwrt-home
 pnpm install --frozen-lockfile
 LOCAL_PREVIEW=1 pnpm dmg</code></pre>
         <p>Готовый образ появится в папке <code>release/</code> проекта.</p>
-      </template>
+      </details>
       <p>Откройте образ DMG, перетащите OWHome в «Программы» и запустите приложение.</p>
     </template>
     <template #connect>

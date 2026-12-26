@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import { repo } from '~/content'
+import { releasesUrl } from '~/content'
 
 defineProps<{ compact?: boolean }>()
 const { downloadUrl } = useRuntimeConfig().public
 </script>
 
 <template>
-  <a
-    class="pill primary"
-    :href="downloadUrl || repo"
-    :aria-label="downloadUrl ? 'Скачать для Mac' : 'Исходный код OWHome на GitHub'"
-  >
-    <template v-if="downloadUrl"> <AppleIcon /> {{ compact ? 'Скачать' : 'Скачать для Mac' }} </template>
-    <template v-else> <GitHubIcon /> {{ compact ? 'Исходники' : 'Исходный код' }} </template>
+  <a class="pill primary" :href="downloadUrl || releasesUrl" aria-label="Скачать для Mac">
+    <AppleIcon /> {{ compact ? 'Скачать' : 'Скачать для Mac' }}
   </a>
 </template>

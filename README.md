@@ -22,7 +22,7 @@ pnpm dev
 - `public/screens` — снимки интерфейса в двух темах. Обзор лежит в `public`.
 - `app/components/OgImage` — шаблоны обложек для ссылок. При сборке `nuxt-og-image` создаёт JPEG 1200 × 630 для каждой страницы. Короткий заголовок передаётся третьим аргументом `useSiteSeo`. Для новой страницы можно добавить иконку в `Network.takumi.vue`.
 
-Пока адрес DMG не задан, кнопки приложения ведут на [исходники OWHome](https://github.com/PerchikKirill/openwrt-home), а инструкция описывает локальную сборку. При выходе версии обновите `runtimeConfig.public.version` в `nuxt.config.ts` и добавьте запись в `app/pages/updates.vue`.
+Кнопки скачивания приложения ведут на [страницу релизов OWHome](https://github.com/PerchikKirill/openwrt-home/releases). При выходе версии обновите `runtimeConfig.public.version` в `nuxt.config.ts` и добавьте запись в `app/pages/updates.vue`.
 
 Файлы расширений берутся из [последнего выпуска модулей](https://github.com/PerchikKirill/openwrt-home-modules/releases/latest). Для опубликованного модуля задайте версию и требования в `shared/extensions.ts`. При `version: null` ссылка на пакет и блок требований скрыты.
 
@@ -43,5 +43,5 @@ pnpm generate
 
 - `NUXT_APP_BASE_URL` — путь размещения с завершающим слешем. По умолчанию используется корень сайта.
 - `NUXT_SITE_URL` — протокол и домен без пути. Nuxt добавляет `NUXT_APP_BASE_URL` к адресам страниц и изображений. Без него индексация отключена.
-- `NUXT_PUBLIC_DOWNLOAD_URL` — прямая ссылка на публичный DMG. Оставьте пустой для ссылки на исходники.
+- `NUXT_PUBLIC_DOWNLOAD_URL` — прямая ссылка на публичный DMG. Оставьте пустой для ссылки на все релизы.
 - `NUXT_PUBLIC_INTERACTIVE_PREVIEW=false` — показывать снимок экрана вместо интерактивного окна.
