@@ -24,7 +24,7 @@ pnpm dev
 
 Кнопки скачивания приложения ведут на [страницу релизов OWHome](https://github.com/OWHome/app/releases). При выходе версии обновите `runtimeConfig.public.version` в `nuxt.config.ts` и добавьте запись в `app/pages/updates.vue`.
 
-Файлы расширений берутся из [последнего выпуска модулей](https://github.com/PerchikKirill/openwrt-home-modules/releases/latest). Для опубликованного модуля задайте версию и требования в `shared/extensions.ts`. При `version: null` ссылка на пакет и блок требований скрыты.
+Файлы расширений берутся из [последнего выпуска модулей](https://github.com/OWHome/modules/releases/latest). Для опубликованного модуля задайте версию и требования в `shared/extensions.ts`. При `version: null` ссылка на пакет и блок требований скрыты.
 
 ## Публикация
 

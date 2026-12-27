@@ -1,4 +1,4 @@
-export const modulesRepo = 'https://github.com/PerchikKirill/openwrt-home-modules'
+export const modulesRepo = 'https://github.com/OWHome/modules'
 
 export const extensions = [
   {

@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 import { sitePaths } from './shared/sitePaths'
 
-const version = '0.3.5'
+const version = '0.3.6'
 const origin = process.env.NUXT_SITE_URL
 const baseURL = process.env.NUXT_APP_BASE_URL || '/'
 
