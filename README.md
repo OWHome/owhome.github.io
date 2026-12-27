@@ -1,6 +1,6 @@
 # OWHome
 
-[Сайт и документация OWHome](https://perchikkirill.github.io/openwrt-home-site/) для пользователей OpenWrt. Проект на Nuxt 4, Vue 3, TypeScript и Tailwind CSS.
+[Сайт и документация OWHome](https://owhome.github.io/website/) для пользователей OpenWrt. Проект на Nuxt 4, Vue 3, TypeScript и Tailwind CSS.
 
 ## Локальный запуск
 
@@ -22,20 +22,20 @@ pnpm dev
 - `public/screens` — снимки интерфейса в двух темах. Обзор лежит в `public`.
 - `app/components/OgImage` — шаблоны обложек для ссылок. При сборке `nuxt-og-image` создаёт JPEG 1200 × 630 для каждой страницы. Короткий заголовок передаётся третьим аргументом `useSiteSeo`. Для новой страницы можно добавить иконку в `Network.takumi.vue`.
 
-Кнопки скачивания приложения ведут на [страницу релизов OWHome](https://github.com/PerchikKirill/openwrt-home/releases). При выходе версии обновите `runtimeConfig.public.version` в `nuxt.config.ts` и добавьте запись в `app/pages/updates.vue`.
+Кнопки скачивания приложения ведут на [страницу релизов OWHome](https://github.com/OWHome/app/releases). При выходе версии обновите `runtimeConfig.public.version` в `nuxt.config.ts` и добавьте запись в `app/pages/updates.vue`.
 
 Файлы расширений берутся из [последнего выпуска модулей](https://github.com/PerchikKirill/openwrt-home-modules/releases/latest). Для опубликованного модуля задайте версию и требования в `shared/extensions.ts`. При `version: null` ссылка на пакет и блок требований скрыты.
 
 ## Публикация
 
-При пуше в `main` [GitHub Actions](https://github.com/PerchikKirill/openwrt-home-site/actions/workflows/pages.yml) проверяет типы, генерирует статические страницы и публикует содержимое `.output/public` в GitHub Pages. Путь проекта и адрес сайта берутся из настроек Pages. Запустить публикацию вручную можно через **Actions → Deploy OWHome to GitHub Pages → Run workflow**.
+При пуше в `main` [GitHub Actions](https://github.com/OWHome/website/actions/workflows/pages.yml) проверяет типы, генерирует статические страницы и публикует содержимое `.output/public` в GitHub Pages. Путь проекта и адрес сайта берутся из настроек Pages. Запустить публикацию вручную можно через **Actions → Deploy OWHome to GitHub Pages → Run workflow**.
 
 Проверить сборку для Pages можно локально.
 
 ```sh
 pnpm typecheck
-NUXT_APP_BASE_URL=/openwrt-home-site/ \
-NUXT_SITE_URL=https://perchikkirill.github.io \
+NUXT_APP_BASE_URL=/website/ \
+NUXT_SITE_URL=https://owhome.github.io \
 pnpm generate
 ```
 

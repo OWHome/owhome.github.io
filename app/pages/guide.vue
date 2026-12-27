@@ -38,7 +38,7 @@ useSiteSeo('Подключение роутера OpenWrt к Mac — инст�
             >go.mod</a
           >
         </p>
-        <pre><code>git clone {{ repo }}.git
+        <pre><code>git clone {{ repo }}.git openwrt-home
 cd openwrt-home
 pnpm install --frozen-lockfile
 LOCAL_PREVIEW=1 pnpm dmg</code></pre>
@@ -94,8 +94,9 @@ LOCAL_PREVIEW=1 pnpm dmg</code></pre>
         </li>
       </ol>
       <p>
-        В OWHome 0.3.3 устанавливайте и обновляйте расширения из файлов. Кнопка GitHub в этой версии
-        приложения ведёт по старым адресам. Для обновления выберите файл с более новой версией модуля
+        В OWHome 0.3.5 и более ранних версиях устанавливайте и обновляйте расширения из файлов.
+        Кнопка GitHub в этих версиях обращается к старым адресам. Для обновления выберите файл
+        с более новой версией модуля
       </p>
       <NuxtLink to="/developers#start">Как создать своё расширение →</NuxtLink>
     </template>
