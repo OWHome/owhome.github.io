@@ -37,7 +37,7 @@ const groups = [
     >
       <div class="col-span-full lg:col-span-1">
         <Brand />
-        <p class="mt-3 text-sm text-muted">Версия {{ version }} · macOS 14+</p>
+        <p class="mt-3 text-sm text-muted">Версия {{ version }} · Windows и macOS</p>
       </div>
       <nav
         v-for="group in groups"

@@ -3,35 +3,44 @@ import { releasesUrl, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 const sections = {
-  install: 'Установка на Mac',
+  install: 'Установка и запуск',
   connect: 'Первое подключение',
   overview: 'Что проверить в обзоре',
   extensions: 'Установка расширений',
   help: 'Если нет данных',
 }
 const description =
-  'Как установить OWHome на Mac, подключить роутер по SSH и добавить расширения из файлов .owh'
-useSiteSeo('Подключение роутера OpenWrt к Mac — инструкция OWHome', description, 'Как подключить роутер')
+  'Как запустить OWHome на Windows и macOS, подключить роутер по SSH и добавить расширения из файлов .owh'
+useSiteSeo(
+  'OWHome для Windows и macOS — инструкция по подключению к OpenWrt',
+  description,
+  'Как подключить роутер',
+)
 </script>
 <template>
   <DocPage
     label="Документация"
-    title="OWHome на Mac"
+    title="OWHome для Windows и macOS"
     :description="description"
     :sections="sections"
     :source="repo"
   >
     <template #install>
       <p>
-        Понадобятся Mac с чипом Apple Silicon, macOS 14 или новее и роутер с уже установленной OpenWrt.
-        Для чтения показателей нужен доступ по SSH с паролем
+        Для подключения понадобится роутер с OpenWrt и доступом по SSH с паролем. Откройте
+        <a :href="releasesUrl">релизы OWHome на GitHub</a> и выберите файл в разделе Assets
       </p>
       <p>
-        Откройте <a :href="releasesUrl">релизы OWHome на GitHub</a> и выберите файл DMG в разделе Assets.
-        Если готового образа нет, соберите его из исходников
+        <strong>Windows 10 и 11 (x64).</strong> Скачайте файл с окончанием
+        <code>windows-x64.exe</code> и запустите его без установки. Для работы нужен Microsoft Edge
+        WebView2 Runtime. У предварительной сборки нет цифровой подписи. Обновления скачивайте вручную
+      </p>
+      <p>
+        <strong>Mac с Apple Silicon и macOS 14 или новее.</strong> Откройте образ DMG, перетащите OWHome
+        в «Программы» и запустите приложение
       </p>
       <details>
-        <summary class="font-semibold text-brand">Как собрать OWHome из исходников</summary>
+        <summary class="font-semibold text-brand">Как собрать OWHome для Mac из исходников</summary>
         <p>
           Соберите приложение из <a :href="repo + '#ru-mac'">исходников на GitHub</a>. Установите Xcode,
           Node.js 24.12 или новее, pnpm 11 и версию Go из <a :href="repo + '/blob/main/go.mod'"
@@ -44,12 +53,11 @@ pnpm install --frozen-lockfile
 LOCAL_PREVIEW=1 pnpm dmg</code></pre>
         <p>Готовый образ появится в папке <code>release/</code> проекта</p>
       </details>
-      <p>Откройте образ DMG, перетащите OWHome в «Программы» и запустите приложение</p>
     </template>
     <template #connect>
       <ol>
         <li>
-          Подключите Mac к домашней сети. Введите локальный адрес роутера, например
+          Подключите компьютер к домашней сети. Введите локальный адрес роутера, например
           <code>192.168.1.1</code>, без <code>https://</code>
         </li>
         <li>При необходимости измените пользователя и порт в «Параметрах SSH»</li>
@@ -94,9 +102,9 @@ LOCAL_PREVIEW=1 pnpm dmg</code></pre>
         </li>
       </ol>
       <p>
-        В OWHome 0.3.5 и более ранних версиях устанавливайте и обновляйте расширения из файлов.
-        Кнопка GitHub в этих версиях обращается к старым адресам. Для обновления выберите файл
-        с более новой версией модуля
+        В OWHome 0.3.5 и более ранних версиях устанавливайте и обновляйте расширения из файлов. Кнопка
+        GitHub в этих версиях обращается к старым адресам. Для обновления выберите файл с более новой
+        версией модуля
       </p>
       <NuxtLink to="/developers#start">Как создать своё расширение →</NuxtLink>
     </template>

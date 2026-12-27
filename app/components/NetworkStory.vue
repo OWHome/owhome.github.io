@@ -12,7 +12,7 @@ const steps = [
   },
   {
     title: 'Подтвердите подключение',
-    text: 'Сверьте отпечаток ключа роутера и введите пароль в системном окне Mac. Для мониторинга достаточно прямого подключения по SSH',
+    text: 'Сверьте отпечаток ключа роутера и введите пароль в системном окне. Для мониторинга достаточно прямого подключения по SSH',
     icon: LockKeyhole,
     label: 'Соединение по SSH',
     status: 'Подключено',
@@ -83,7 +83,7 @@ useLandingMotion(diagram, (el) => {
           <span class="font-mono text-sm text-muted">0{{ active + 1 }} / 03</span>
         </div>
         <div class="network flex items-center justify-center px-6 py-14 md:py-20">
-          <div class="node"><Laptop :size="32" />Mac</div>
+          <div class="node"><Laptop :size="32" />OWHome</div>
           <div class="wire"><div class="packet"></div></div>
           <div class="hub">
             <div class="ring"></div>

@@ -3,7 +3,7 @@ import { repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 const sections = {
-  mac: 'Приложение для Mac',
+  mac: 'Windows и macOS',
   router: 'Подключение к роутеру',
   metrics: 'Доступные показатели',
   meter: 'Учёт трафика',
@@ -11,7 +11,7 @@ const sections = {
 }
 const description =
   'Что понадобится для подключения к OWHome и какие функции зависят от прошивки, оборудования и настроек сети'
-useSiteSeo('Совместимость OWHome с Mac и роутерами OpenWrt', description, 'Совместимость')
+useSiteSeo('Совместимость OWHome с Windows, macOS и роутерами OpenWrt', description, 'Совместимость')
 </script>
 <template>
   <DocPage
@@ -23,8 +23,14 @@ useSiteSeo('Совместимость OWHome с Mac и роутерами Ope
   >
     <template #mac>
       <p>
-        Понадобится <strong>Mac с Apple Silicon и macOS 14 или новее</strong>. Чтобы посмотреть
-        демонстрационные данные или открыть сохранённый снимок, подключение к роутеру не требуется
+        <strong>Windows 10 и 11 (x64).</strong> Для запуска предварительной сборки нужен Microsoft Edge
+        WebView2 Runtime
+      </p>
+      <p><strong>Mac.</strong> Нужны чип Apple Silicon и macOS 14 или новее</p>
+      <p>Версии для Linux и Mac с процессорами Intel в разработке</p>
+      <p>
+        Чтобы открыть сохранённый снимок или посмотреть демонстрационные данные, подключаться к роутеру
+        не нужно
       </p>
     </template>
     <template #router>
@@ -48,7 +54,8 @@ useSiteSeo('Совместимость OWHome с Mac и роутерами Ope
         Данные о шуме и занятости эфира зависят от драйвера
       </p>
       <p>
-        <strong>Роутер.</strong> Для показателей памяти нужен <code>MemAvailable</code>, для температуры — доступный датчик процессора или системы на кристалле
+        <strong>Роутер.</strong> Для показателей памяти нужен <code>MemAvailable</code>,
+        для температуры — доступный датчик процессора или системы на кристалле
       </p>
     </template>
     <template #meter>

@@ -9,6 +9,7 @@ useSiteSeo(
   'OWHome подключается к роутеру по SSH. Следите за устройствами и трафиком, проверяйте Wi-Fi и находите причины сбоев. Расширения добавляют фильтр рекламы и уведомления',
   'Домашняя сеть в одном окне',
 )
+const { download } = useDownloadPlatform()
 const sections = [
   ['#how', 'Как работает'],
   ['#features', 'Возможности'],
@@ -70,10 +71,11 @@ useLandingMotion(
         Следите за трафиком, устройствами и состоянием Wi-Fi.<br class="hidden sm:block" />
         OWHome подключается к роутеру OpenWrt по SSH без облака
       </p>
-      <div class="actions flex justify-center gap-3 sm:gap-4">
+      <div class="actions flex flex-wrap justify-center gap-3 sm:gap-4">
         <AppLink />
         <a class="pill" href="#how">Как работает <ArrowDown :size="18" /></a>
       </div>
+      <div class="mt-3 text-sm text-muted">{{ download.note }}</div>
       <ul class="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink">
         <li class="flex items-center gap-2">
           <ShieldCheck class="text-brand" :size="18" aria-hidden="true" /> Мы не собираем данные вашей
@@ -135,7 +137,7 @@ useLandingMotion(
     <section class="closing section text-center">
       <h2>Подключите <span class="shine">свой роутер</span></h2>
       <AppLink class="mt-8" />
-      <p class="mt-4 text-sm text-muted">macOS 14+ · Apple Silicon</p>
+      <p class="mt-4 text-sm text-muted">{{ download.note }}</p>
     </section>
   </div>
 </template>

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Menu, Moon, Sun, X } from '@lucide/vue'
 
+const { platform } = useDownloadPlatform()
+onMounted(async () => {
+  platform.value = await detectDownloadPlatform(navigator)
+})
+
 const menuOpen = ref(false)
 const route = useRoute()
 const { isDark, nextMode, toggleTheme } = useSiteTheme()
