@@ -10,9 +10,9 @@ const sections = {
   help: 'Если нет данных',
 }
 const description =
-  'Как запустить OWHome на Windows и macOS, подключить роутер по SSH и добавить расширения из файлов .owh'
+  'Как запустить OWHome на Windows, macOS и Linux, подключить роутер по SSH и добавить расширения из файлов .owh'
 useSiteSeo(
-  'OWHome для Windows и macOS — инструкция по подключению к OpenWrt',
+  'OWHome для Windows, macOS и Linux — инструкция по подключению к OpenWrt',
   description,
   'Как подключить роутер',
 )
@@ -20,7 +20,7 @@ useSiteSeo(
 <template>
   <DocPage
     label="Документация"
-    title="OWHome для Windows и macOS"
+    title="OWHome для Windows, macOS и Linux"
     :description="description"
     :sections="sections"
     :source="repo"
@@ -36,8 +36,13 @@ useSiteSeo(
         WebView2 Runtime. У предварительной сборки нет цифровой подписи. Обновления скачивайте вручную
       </p>
       <p>
-        <strong>Mac с Apple Silicon и macOS 14 или новее.</strong> Откройте образ DMG, перетащите OWHome
-        в «Программы» и запустите приложение
+        <strong>Mac с macOS 14 или новее.</strong> В меню Apple откройте «Об этом Mac». Для чипов Apple
+        выберите файл с окончанием <code>arm64.dmg</code>, для процессоров Intel —
+        <code>x86_64.dmg</code>. Откройте образ, перетащите OWHome в «Программы» и запустите приложение
+      </p>
+      <p>
+        <strong>Linux x64.</strong> Скачайте пакет с окончанием <code>amd64.deb</code>. В Ubuntu откройте
+        его в центре приложений, нажмите «Установить» и запустите OWHome из меню приложений
       </p>
       <details>
         <summary class="font-semibold text-brand">Как собрать OWHome для Mac из исходников</summary>

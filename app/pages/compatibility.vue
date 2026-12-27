@@ -3,7 +3,7 @@ import { repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 const sections = {
-  mac: 'Windows и macOS',
+  mac: 'Windows, macOS и Linux',
   router: 'Подключение к роутеру',
   metrics: 'Доступные показатели',
   meter: 'Учёт трафика',
@@ -11,7 +11,11 @@ const sections = {
 }
 const description =
   'Что понадобится для подключения к OWHome и какие функции зависят от прошивки, оборудования и настроек сети'
-useSiteSeo('Совместимость OWHome с Windows, macOS и роутерами OpenWrt', description, 'Совместимость')
+useSiteSeo(
+  'Совместимость OWHome с Windows, macOS, Linux и роутерами OpenWrt',
+  description,
+  'Совместимость',
+)
 </script>
 <template>
   <DocPage
@@ -26,8 +30,14 @@ useSiteSeo('Совместимость OWHome с Windows, macOS и роуте�
         <strong>Windows 10 и 11 (x64).</strong> Для запуска предварительной сборки нужен Microsoft Edge
         WebView2 Runtime
       </p>
-      <p><strong>Mac.</strong> Нужны чип Apple Silicon и macOS 14 или новее</p>
-      <p>Версии для Linux и Mac с процессорами Intel в разработке</p>
+      <p>
+        <strong>Mac.</strong> Поддерживается macOS 14 и новее. Для Apple Silicon и Intel доступны
+        отдельные образы DMG
+      </p>
+      <p>
+        <strong>Linux x64.</strong> Пакет DEB проверен на Ubuntu 24.04. Для сохранения паролей
+        и резервных копий нужна разблокированная служба Secret Service, например GNOME Keyring
+      </p>
       <p>
         Чтобы открыть сохранённый снимок или посмотреть демонстрационные данные, подключаться к роутеру
         не нужно

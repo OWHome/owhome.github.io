@@ -27,7 +27,7 @@ export const faq = [
   {
     question: 'На каких компьютерах работает приложение?',
     answer:
-      'OWHome работает на Windows 10 и 11 (x64) и на Mac с чипом Apple Silicon и macOS 14 или новее. Версии для Linux и Mac с процессорами Intel в разработке',
+      'OWHome работает на Windows 10 и 11 (x64), на Mac с Apple Silicon или Intel под управлением macOS 14 или новее и на Linux x64. Пакет DEB проверен на Ubuntu 24.04',
   },
 ]
 
