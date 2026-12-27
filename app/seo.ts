@@ -10,12 +10,12 @@ export function useSiteSeo(title: string, description: string, heading: string) 
   const url = siteUrl ? siteUrlFor(siteUrl, path) : undefined
   const section = path.split('/').pop() || 'home'
   const home = path === '/'
-  const shareTitle = home ? 'Мониторинг домашней сети OpenWrt на Mac' : title
+  const shareTitle = home ? 'Мониторинг домашней сети OpenWrt' : title
   const [cover] = home
     ? defineOgImage(
         'Home',
-        { subtitle: 'Следите за сетью OpenWrt прямо с Mac' },
-        { alt: 'OWHome — ' + heading + '. Обзор сети на Mac' },
+        { subtitle: 'Следите за домашней сетью OpenWrt' },
+        { alt: 'OWHome — ' + heading },
       )
     : defineOgImage(
         'Network',

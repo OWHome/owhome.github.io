@@ -5,7 +5,7 @@ import { faq, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
 useSiteSeo(
-  'OWHome — мониторинг домашней сети OpenWrt на Mac',
+  'OWHome — мониторинг домашней сети OpenWrt',
   'OWHome подключается к роутеру по SSH. Следите за устройствами и трафиком, проверяйте Wi-Fi и находите причины сбоев. Расширения добавляют фильтр рекламы и уведомления',
   'Домашняя сеть в одном окне',
 )
@@ -67,7 +67,7 @@ useLandingMotion(
     <section class="intro text-center">
       <h1>Домашняя сеть <span class="shine">в одном окне</span></h1>
       <p>
-        Следите за трафиком, устройствами и Wi-Fi прямо с Mac.<br class="hidden sm:block" />
+        Следите за трафиком, устройствами и состоянием Wi-Fi.<br class="hidden sm:block" />
         OWHome подключается к роутеру OpenWrt по SSH без облака
       </p>
       <div class="actions flex justify-center gap-3 sm:gap-4">
@@ -133,7 +133,7 @@ useLandingMotion(
       </div>
     </section>
     <section class="closing section text-center">
-      <h2>Ваш OpenWrt <span class="shine">на Mac</span></h2>
+      <h2>Подключите <span class="shine">свой роутер</span></h2>
       <AppLink class="mt-8" />
       <p class="mt-4 text-sm text-muted">macOS 14+ · Apple Silicon</p>
     </section>

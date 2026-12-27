@@ -3,8 +3,8 @@ import { useSiteSeo } from '~/seo'
 
 const { version } = useRuntimeConfig().public
 const description =
-  'Что изменилось в OWHome для Mac. История обновлений приложения, новые функции и изменения в настройках'
-useSiteSeo('Обновления OWHome — история версий для Mac', description, 'История версий')
+  'Что изменилось в OWHome. История обновлений приложения, новые функции и изменения в настройках'
+useSiteSeo('Обновления OWHome — история версий', description, 'История версий')
 const releases = [
   [
     '0.3.6',

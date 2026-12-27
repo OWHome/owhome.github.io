@@ -4,7 +4,7 @@ import { useSiteSeo } from '~/seo'
 
 const description =
   'В этой домашней сети к OpenWrt One подключено семь устройств. Посмотрите, как узнать, кто расходует больше всего трафика, и проверить качество связи'
-useSiteSeo('Возможности OWHome для Mac — устройства, трафик и Wi-Fi', description, 'Возможности')
+useSiteSeo('Возможности OWHome — устройства, трафик и Wi-Fi', description, 'Возможности')
 const isDark = inject('isDark', ref(false))
 const screens = [
   {
