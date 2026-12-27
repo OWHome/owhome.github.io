@@ -1,6 +1,6 @@
 # OWHome
 
-[Сайт и документация OWHome](https://owhome.github.io/website/) для пользователей OpenWrt. Проект на Nuxt 4, Vue 3, TypeScript и Tailwind CSS.
+[Сайт и документация OWHome](https://owhome.github.io/) для пользователей OpenWrt. Проект на Nuxt 4, Vue 3, TypeScript и Tailwind CSS.
 
 ## Локальный запуск
 
@@ -28,13 +28,13 @@ pnpm dev
 
 ## Публикация
 
-При пуше в `main` [GitHub Actions](https://github.com/OWHome/website/actions/workflows/pages.yml) проверяет типы, генерирует статические страницы и публикует содержимое `.output/public` в GitHub Pages. Путь проекта и адрес сайта берутся из настроек Pages. Запустить публикацию вручную можно через **Actions → Deploy OWHome to GitHub Pages → Run workflow**.
+При пуше в `main` [GitHub Actions](https://github.com/OWHome/owhome.github.io/actions/workflows/pages.yml) проверяет типы, генерирует статические страницы и публикует содержимое `.output/public` в GitHub Pages. Путь проекта и адрес сайта берутся из настроек Pages. Запустить публикацию вручную можно через **Actions → Deploy OWHome to GitHub Pages → Run workflow**.
 
 Проверить сборку для Pages можно локально.
 
 ```sh
 pnpm typecheck
-NUXT_APP_BASE_URL=/website/ \
+NUXT_APP_BASE_URL=/ \
 NUXT_SITE_URL=https://owhome.github.io \
 pnpm generate
 ```

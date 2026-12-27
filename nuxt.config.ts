@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 
 import { sitePaths } from './shared/sitePaths'
@@ -40,6 +42,27 @@ export default defineNuxtConfig({
       siteUrl: origin ? new URL(baseURL, origin).href : '',
       version,
       interactivePreview: true,
+    },
+  },
+  hooks: {
+    'nitro:init'(nitro) {
+      // OWHome 0.3.6 and existing bookmarks use the former project Pages URL.
+      if (baseURL !== '/') return
+      nitro.hooks.hook('prerender:done', async () => {
+        for (const path of sitePaths) {
+          const dir = join(nitro.options.output.publicDir, 'website', path)
+          const target = path === '/' ? '/' : `${path}/`
+          await mkdir(dir, { recursive: true })
+          await writeFile(
+            join(dir, 'index.html'),
+            `<!doctype html><html lang="ru"><meta charset="utf-8"><title>OWHome</title>
+<link rel="canonical" href="${target}">
+<script>location.replace("${target}" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url=${target}">
+<a href="${target}">Перейти на сайт OWHome</a></html>`,
+          )
+        }
+      })
     },
   },
   nitro: {
