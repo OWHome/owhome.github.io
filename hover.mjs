@@ -41,7 +41,7 @@ await p.keyboard.press("Escape")
 await p.locator("iframe").waitFor({state:"detached",timeout:3000})
 assert.equal(demos.filter(x=>x.endsWith("showcase.html")).length,1)
 await p.goto(url+"?preview=static")
-assert.equal(await a.count(),0)
+await a.waitFor({state:'detached',timeout:3000})
 console.log("RESULT passed",engine.name(),theme)
 await p.close()
 }
