@@ -168,7 +168,7 @@ onMounted(() => {
 <style scoped>
 .cookie-panel {
   bottom: max(12px, env(safe-area-inset-bottom));
-  right: max(12px, (100% - 1140px) / 2);
+  right: max(12px, env(safe-area-inset-right));
   width: min(460px, 100% - 24px);
   max-height: calc(100dvh - 32px);
   box-shadow: 0 10px 48px var(--shadow);
