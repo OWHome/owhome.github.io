@@ -1,7 +1,7 @@
 import { chromium, firefox } from "playwright"
 import assert from "node:assert/strict"
 for (const engine of [chromium,firefox]) {
-const b = await engine.launch()
+const b = await engine.launch({headless:false})
 try {
 for (const theme of ["light", "dark", "touch"]) {
 const touch = theme==="touch"
@@ -20,6 +20,7 @@ if(!touch) {
 const box=await a.boundingBox()
 await p.mouse.move(box.x+80,box.y+55)
 await p.waitForTimeout(360)
+console.log('RESULT media', await a.evaluate(el=>[matchMedia('(hover: hover)').matches,matchMedia('(pointer: fine)').matches,el.matches(':hover'),el.closest('.window').matches(':hover')]))
 const s=await state()
 console.log("RESULT hover",JSON.stringify(s))
 assert.deepEqual(s.slice(0,3),["1","1","blur(5px)"])

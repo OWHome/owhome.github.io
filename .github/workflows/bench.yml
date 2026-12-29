@@ -27,4 +27,4 @@ jobs:
           mkdir hover-test && cp hover.mjs hover-test && cd hover-test
           npm install --no-audit --no-fund --prefix . playwright@1.58.2
           npx playwright install chromium firefox
-          node hover.mjs
+          xvfb-run -a node hover.mjs
