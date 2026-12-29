@@ -108,7 +108,7 @@ function loaded(event: Event) {
 
 <template>
   <div ref="overview" id="overview" class="mx-auto w-[min(412px,92%)] sm:w-[min(1060px,90%)]">
-    <div class="window w-full">
+    <div class="window w-full" :class="{ preview: enabled && !expanded }">
       <div class="toolbar">
         <Wordmark />
         <button v-if="enabled" type="button" aria-haspopup="dialog" @click="open">
@@ -116,11 +116,19 @@ function loaded(event: Event) {
           <Maximize2 :size="15" aria-hidden="true" />
         </button>
       </div>
-      <div
-        class="screen"
-        role="img"
-        aria-label="Обзор домашней сети в OWHome. К роутеру OpenWrt One подключено семь устройств. На графике видна скорость загрузки и отдачи за последние десять минут"
-      ></div>
+      <div class="relative overflow-clip">
+        <div
+          class="screen"
+          role="img"
+          aria-label="Обзор домашней сети в OWHome. К роутеру OpenWrt One подключено семь устройств. На графике видна скорость загрузки и отдачи за последние десять минут"
+        ></div>
+        <button v-if="enabled" type="button" class="try-demo" aria-haspopup="dialog" @click="open">
+          <span class="pill primary sticky inset-y-8">
+            Попробовать
+            <Maximize2 :size="18" aria-hidden="true" />
+          </span>
+        </button>
+      </div>
     </div>
     <dialog
       ref="dialog"
@@ -223,6 +231,34 @@ dialog .screen {
     background-image: url('/overview-dark-compact.webp');
   }
 }
+/* Crossfade a fixed blur of the still image without animating the filter. */
+.preview .screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  filter: blur(5px);
+  opacity: var(--show-demo, 0);
+  transition: opacity 200ms ease;
+}
+.try-demo {
+  @apply absolute inset-0 grid size-full place-items-center bg-base/20;
+  opacity: var(--show-demo, 0);
+  transition: opacity 200ms ease;
+  outline-offset: -4px;
+}
+.try-demo .pill {
+  transform: translateY(calc(6px - var(--show-demo, 0) * 6px));
+  transition: transform 200ms ease;
+}
+.preview:has(.try-demo:focus-visible) {
+  --show-demo: 1;
+}
+@media (hover: hover) {
+  .preview:hover {
+    --show-demo: 1;
+  }
+}
 .toolbar {
   @apply relative flex h-10 items-center justify-center border-b border-line bg-raised text-[13px] font-bold;
 }
@@ -230,6 +266,7 @@ dialog .screen {
   @apply absolute right-1 inline-flex h-9 min-w-10 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold text-muted hover:bg-panel hover:text-accent;
 }
 @media (scripting: none) {
+  .try-demo,
   .toolbar button {
     display: none;
   }
