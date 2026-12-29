@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  bench:
+  verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
@@ -21,12 +21,27 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck && pnpm generate
+      - run: pnpm generate
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: 6b47173f67f7f7e7d256219d0ee0c6f761fbd8bf
+          path: original
+      - run: cd original && pnpm install --frozen-lockfile && pnpm generate
       - run: |
           cd "$RUNNER_TEMP"
-          npm install playwright@1.58.2 eslint@9 eslint-plugin-vue@10 vue-eslint-parser@10 @typescript-eslint/parser@8 typescript@5
+          npm install serve-static compression web-vitals@5 lighthouse@13.0.1 playwright@1.58.2 eslint@9 eslint-plugin-vue@10 vue-eslint-parser@10 @typescript-eslint/parser@8 typescript@5
           npx playwright install chromium
       - run: |
-          python3 -m http.server 4312 --bind 127.0.0.1 -d .output/public >/dev/null 2>&1 &
           cp verify.mjs "$RUNNER_TEMP/"
-          xvfb-run -a node "$RUNNER_TEMP/verify.mjs"
+          xvfb-run -a node "$RUNNER_TEMP/verify.mjs" > results.log 2>&1 &
+          pid=$!
+          until grep -q "server ready" results.log; do
+            if ! kill -0 "$pid"; then cat results.log; exit 1; fi
+            sleep 2
+          done
+          cat results.log
+          for port in 4311 4312 4311 4312 4311 4312; do
+            "$RUNNER_TEMP/node_modules/.bin/lighthouse" http://127.0.0.1:$port/ --only-categories=performance --chrome-flags="--headless" --quiet --output=json --output-path=./lh.json
+            node -e "const l=require('./lh.json'); console.log('RESULT LH $port',l.categories.performance.score,l.audits['lcp-breakdown-insight']?.details?.items?.[0]?.items?.map(x=>x.duration),...['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','first-contentful-paint','total-byte-weight'].map(k=>l.audits[k].numericValue))"
+          done

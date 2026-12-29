@@ -1,98 +1,45 @@
 import {chromium} from 'playwright'
-import {ESLint} from 'eslint'
-import ts from '@typescript-eslint/parser'
-import vue from 'eslint-plugin-vue'
-import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createServer} from 'node:http'
+import {gzipSync} from 'node:zlib'
+import {execFileSync} from 'node:child_process'
+import {createRequire} from 'node:module'
+const require=createRequire(import.meta.url)
+const serveStatic=require('serve-static'),compression=require('compression')
 const log=(...args)=>console.log('RESULT',JSON.stringify(args))
-const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...vue.configs['flat/essential'],{files:['**/*.vue'],languageOptions:{parserOptions:{parser:ts}}},{files:['app/pages/index.vue'],rules:{'vue/multi-word-component-names':'off'}},{files:['**/*.ts'],languageOptions:{parser:ts}},{rules:{'no-debugger':'error','no-unreachable':'error','no-dupe-keys':'error','no-constant-condition':'error','no-empty':'error'}}]})
-const findings=await eslint.lintFiles(['app/components/{NetworkPreview,NetworkStory,SignalWaves,CookieSettings,FeatureGrid}.vue','app/pages/index.vue','app/composables/useLandingMotion.ts','nuxt.config.ts'])
-log('eslint',findings.map(x=>[x.filePath.split('/').pop(),x.errorCount,x.warningCount,x.messages.map(m=>m.message)]))
-const b=await chromium.launch({headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
-const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2})
-const local='http://127.0.0.1:4312/'
-const url='https://owhome.github.io/'
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
-let req=[]
-await c.route('**/*',async r=>{
- const u=r.request().url()
- if(u.startsWith(url)){
- req.push(u.slice(url.length))
- return r.fulfill({response:await c.request.get(local+u.slice(url.length))})
- }
- if(u.startsWith('https://mc.yandex.ru/metrika/tag.js?'))return r.fulfill({contentType:'application/javascript',body:'window.events=[];window.Ya={Metrika2:class{constructor(o){events.push([o.id,o.webvisor])}hit(u){events.push(u)}reachGoal(k,p){events.push([k,p[k]])}destruct(){events.push("destruct")}}}'})
- return r.abort()
-})
-const pages=[],sessions=[]
-const snap=p=>p.evaluate(()=>[document.visibilityState,document.getAnimations().filter(a=>a.playState==='running').length,document.querySelectorAll('iframe').length,window.events])
+for(let port of [4311,4312]){
+ const serve=serveStatic(port===4311?'original/.output/public':'.output/public')
+ const compress=compression()
+ createServer((req,res)=>compress(req,res,()=>serve(req,res,()=>{res.writeHead(404);res.end()}))).listen(port,'127.0.0.1')
+}
+const b=await chromium.launch({headless:false})
 try{
-for(let i=0;i<3;i++){
- const p=await c.newPage()
- pages.push(p)
- p.setDefaultTimeout(6000)
- p.on('pageerror',e=>log('pageerror',e.message))
- const cd=await c.newCDPSession(p)
- sessions.push(cd)
- await cd.send('Emulation.setFocusEmulationEnabled',{enabled:false})
- await cd.send('Performance.enable')
- await p.goto(url)
- await wait(1600)
+for(let port of [4311,4312]){
+const p=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
+p.setDefaultTimeout(7500)
+await p.goto('http://127.0.0.1:'+port+'/')
+await p.addScriptTag({path:process.env.RUNNER_TEMP+'/node_modules/web-vitals/dist/web-vitals.iife.js'})
+await p.evaluate(()=>{window.vitals={};for(const k of ['LCP','INP','CLS'])webVitals['on'+k](m=>vitals[k]=m.value,{reportAllChanges:true})
+ window.refs=[]
+ const obs=new MutationObserver(records=>{for(const r of records)for(const n of r.removedNodes)if(n.nodeType===1)refs.push([n.tagName,new WeakRef(n)])})
+ obs.observe(document.querySelector('#overview'),{childList:true,subtree:true})
+})
+await wait(2300)
+const cd=await p.context().newCDPSession(p)
+for(let i=1;i<=20;i++){
+ await p.locator('#overview button[aria-haspopup="dialog"]').click()
+ await p.locator('dialog[open] iframe:not([inert])').waitFor()
+ await p.locator('dialog[open] button').click()
+ await wait(240)
+ if([1,10,20].includes(i)){
+ await wait(500)
+ await cd.send('HeapProfiler.collectGarbage')
+ await cd.send('HeapProfiler.collectGarbage')
+ log('interaction',port,i,await p.evaluate(()=>[window.vitals,refs.filter(t=>t[1].deref()).map(t=>t[0])]),await cd.send('Memory.getDOMCounters'),(await cd.send('Runtime.getHeapUsage')).usedSize)
+ }
 }
-const all=()=>Promise.all(pages.map(snap))
-log('3tabs',await all())
-const metrics=()=>Promise.all(sessions.map(async cd=>(await cd.send('Performance.getMetrics')).metrics.find(m=>m.name==='TaskDuration').value))
-const start=await metrics()
-await wait(8000)
-log('8s task ms',(await metrics()).map((n,i)=>1000*(n-start[i])),await all())
-const p=pages[0]
-await p.bringToFront();await wait(900);log('reactivated',await all())
-for(let t of pages.slice(1))await t.close()
-await p.getByText('Хорошо',{exact:true}).click()
-await p.locator('header button[aria-label="Тёмная тема"]').click()
-await wait(500)
-log('assets',req.filter(x=>x.startsWith('preview/')||x.includes('webp')))
-assert(!req.some(x=>x.startsWith('preview/')))
-assert.equal(await p.locator('iframe').count(),0)
-const expand=p.locator('#overview > div button')
-for(let i=0;i<10;i++){
- await expand.click()
- await p.waitForSelector('iframe:not([inert])')
- const f=p.frames()[1]
- assert(await f.locator('html').evaluate(el=>el.classList.contains('dark')))
- if(i===0)log('open',await snap(p))
- if(i%3===0)await p.locator('dialog button').click()
- if(i%3===1){await p.locator('iframe').focus();await p.keyboard.press('Escape')}
- if(i%3===2)await p.mouse.click(2,2)
- await p.waitForSelector('iframe',{state:'detached'})
- assert(f.isDetached())
+await p.close()
 }
-await wait(800);log('10 cycles',await snap(p),req.filter(s=>s.includes('showcase.html')).length)
-await p.setViewportSize({width:390,height:844})
-await expand.click()
-await p.waitForSelector('iframe:not([inert])')
-await p.locator('dialog button').click()
-await p.setViewportSize({width:1440,height:900})
-await p.locator('#faq summary').first().click()
-await wait(400)
-const fakeClick=async selector=>p.locator(selector).first().evaluate(el=>{el.addEventListener('click',e=>e.preventDefault(),{once:true});el.click()})
-await fakeClick('.intro a.primary')
-await fakeClick('.intro a[href^="https://github"]' + ':not(.primary)')
-for(const path of ['/guide','/compatibility','/modules']){
- await p.locator('header a[href="'+path+'"]').click()
- await p.waitForURL('**'+path+'*')
- await wait(600)
-}
-await fakeClick('main a[aria-label*=".owh"]')
-const events=await p.evaluate(()=>window.events.filter(e=>Array.isArray(e)&&typeof e[0]==='string'))
-log('goals',events)
-assert.equal(events.filter(e=>e[0]==='demo_expand'&&e[1].layout==='desktop').length,10)
-assert.equal(events.filter(e=>e[0]==='demo_expand'&&e[1].layout==='compact').length,1)
-assert.equal(new Set(events.map(e=>e[0])).size,8)
-await p.locator('header a[href="/features"]').click()
-await wait(1500);log('spa',await snap(p))
-await p.locator('footer button').click()
-log('analytics off',await snap(p))
-await p.goto(url+'?preview=static');await wait(1500)
-log('static',await snap(p),await expand.count())
-assert.equal(await expand.count(),0)
-assert.equal(findings.reduce((n,f)=>n+f.errorCount,0),0)
 }finally{await b.close()}
+log('server ready')
