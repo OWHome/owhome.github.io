@@ -8,7 +8,7 @@ const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...vue.configs[
 const findings=await eslint.lintFiles(['app/components/{NetworkPreview,NetworkStory,SignalWaves,CookieSettings,FeatureGrid}.vue','app/pages/index.vue','app/composables/useLandingMotion.ts','nuxt.config.ts'])
 log('eslint',findings.map(x=>[x.filePath.split('/').pop(),x.errorCount,x.warningCount,x.messages.map(m=>m.message)]))
 const puppeteer=(await import('puppeteer-core')).default
-const browser=await puppeteer.launch({executablePath:chromium.executablePath(),headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
 try{
 const tabs=[]
 const view=()=>Promise.all(tabs.map(t=>t.evaluate(()=>[document.visibilityState,document.getAnimations().filter(a=>a.playState==='running').length,document.querySelectorAll('iframe').length])))

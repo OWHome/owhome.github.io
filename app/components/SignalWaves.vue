@@ -56,7 +56,6 @@ useLandingMotion(waves, (root) => {
         const options: KeyframeAnimationOptions = {
           duration: 4500 + i * 600,
           delay: i * 380,
-          iterations: Infinity,
           direction: index ? 'reverse' : 'normal',
         }
         // Keep the dash offscreen between the end and the next pass.
@@ -73,7 +72,31 @@ useLandingMotion(waves, (root) => {
         )
       })
     })
-  } else pulses.forEach((pulse) => pulse.play())
+  }
+
+  // Let each signal finish at the edge. Leave the compositor idle between
+  // passes, and respond immediately if the visitor starts interacting again.
+  const last = pulses.at(-1)!
+  let timer: ReturnType<typeof setTimeout>
+  function play() {
+    clearTimeout(timer)
+    pulses.forEach((pulse) => pulse.play())
+  }
+  function wake() {
+    if (last.playState === 'finished') play()
+  }
+  last.onfinish = () => {
+    timer = setTimeout(play, 24000)
+  }
+  if (last.playState === 'paused') {
+    pulses.forEach((pulse) => {
+      if (pulse.playState === 'paused') pulse.play()
+    })
+  } else wake()
+  const controller = new AbortController()
+  for (const event of ['scroll', 'pointerdown', 'keydown']) {
+    window.addEventListener(event, wake, { passive: true, signal: controller.signal })
+  }
 
   const resize = new ResizeObserver(([entry]) => {
     if (!entry) return
@@ -94,7 +117,12 @@ useLandingMotion(waves, (root) => {
   return () => {
     stop()
     resize.disconnect()
-    pulses.forEach((pulse) => pulse.pause())
+    controller.abort()
+    last.onfinish = null
+    clearTimeout(timer)
+    pulses.forEach((pulse) => {
+      if (pulse.playState === 'running') pulse.pause()
+    })
   }
 })
 onUnmounted(() => pulses.forEach((pulse) => pulse.cancel()))

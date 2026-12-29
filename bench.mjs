@@ -64,7 +64,7 @@ for (const engine of process.platform==='darwin'?[firefox]:[chromium,firefox,web
  const done=new Promise(r=>cd.once('Tracing.tracingComplete',r))
  await cd.send('Tracing.end');await done;cd.off('Tracing.dataCollected',ondata); report(label,counts)
  }
- await sample('idle',60000);await trace('hero')
+ await sample('idle',60000);await trace('hero');await p.keyboard.press('Shift');await trace('active hero')
  const tabs=[await ctx.newPage(),await ctx.newPage()]
  for(const t of tabs)await t.goto(url)
  await wait(2800)
