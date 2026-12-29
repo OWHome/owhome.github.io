@@ -64,7 +64,7 @@ for (const engine of process.platform==='darwin'?[firefox]:[chromium,firefox,web
  const done=new Promise(r=>cd.once('Tracing.tracingComplete',r))
  await cd.send('Tracing.end');await done;cd.off('Tracing.dataCollected',ondata); report(label,counts)
  }
- await sample('idle',60000);await trace('hero');await p.keyboard.press('Shift');await trace('active hero')
+ await sample('idle',60000);await trace('hero');await wait(4500);await p.keyboard.press('Shift');await trace('active hero')
  const tabs=[await ctx.newPage(),await ctx.newPage()]
  for(const t of tabs)await t.goto(url)
  await wait(2800)
@@ -100,7 +100,7 @@ for (const engine of process.platform==='darwin'?[firefox]:[chromium,firefox,web
  for(let width of [390,1440])for(let colorScheme of ['light','dark']){
  await p.setViewportSize({width,height:width===390?844:900})
  await p.emulateMedia({colorScheme,reducedMotion:'reduce'})
- req.length=0;await p.reload();await wait(1200);report('assets',req.filter(x=>x.startsWith('preview/')||x.includes('webp')))
+ await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));req.length=0;await p.reload();await wait(1200);report('assets',req.filter(x=>x.startsWith('preview/')||x.includes('webp')))
  report(width,colorScheme,await snapshot(),await p.evaluate(()=>[document.querySelector('#overview img')?.currentSrc,getComputedStyle(document.querySelector('#overview .toolbar+div')).backgroundImage,document.documentElement.scrollWidth]))
  if(engine===chromium){
  let jpg=(await p.screenshot({type:'jpeg',quality:68,scale:'css'})).toString('base64')

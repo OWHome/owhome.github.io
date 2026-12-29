@@ -7,23 +7,28 @@ const log=(...args)=>console.log('RESULT',JSON.stringify(args))
 const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...vue.configs['flat/essential'],{files:['**/*.vue'],languageOptions:{parserOptions:{parser:ts}}},{files:['app/pages/index.vue'],rules:{'vue/multi-word-component-names':'off'}},{files:['**/*.ts'],languageOptions:{parser:ts}},{rules:{'no-debugger':'error','no-unreachable':'error','no-dupe-keys':'error','no-constant-condition':'error','no-empty':'error'}}]})
 const findings=await eslint.lintFiles(['app/components/{NetworkPreview,NetworkStory,SignalWaves,CookieSettings,FeatureGrid}.vue','app/pages/index.vue','app/composables/useLandingMotion.ts','nuxt.config.ts'])
 log('eslint',findings.map(x=>[x.filePath.split('/').pop(),x.errorCount,x.warningCount,x.messages.map(m=>m.message)]))
-const puppeteer=(await import('puppeteer-core')).default
-const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
-try{
-const tabs=[]
-const view=()=>Promise.all(tabs.map(t=>t.evaluate(()=>[document.visibilityState,document.getAnimations().filter(a=>a.playState==='running').length,document.querySelectorAll('iframe').length])))
-for(let i=0;i<3;i++){
- const t=await browser.newPage();tabs.push(t);await t.goto('http://127.0.0.1:4312/');await new Promise(r=>setTimeout(r,2000))
-}
-log('native tabs',await view())
-const measure=()=>Promise.all(tabs.map(async t=>(await t.metrics()).TaskDuration))
-const prev=await measure()
-await new Promise(r=>setTimeout(r,10000))
-log('10s native task ms',(await measure()).map((n,i)=>1000*(n-prev[i])),await view())
-await tabs[0].bringToFront()
-await new Promise(r=>setTimeout(r,1000));log('native switched',await view())
-}finally{await browser.close()}
 const b=await chromium.launch({headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
+for(let port of [4311,4312]){
+ const page=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
+ page.setDefaultTimeout(7500)
+ await page.goto('http://127.0.0.1:'+port+'/')
+ await page.addScriptTag({path:process.env.RUNNER_TEMP+'/node_modules/web-vitals/dist/web-vitals.iife.js'})
+ await page.evaluate(()=>{window.vitals={};for(const k of ['LCP','INP','CLS'])webVitals['on'+k](m=>vitals[k]=m.value,{reportAllChanges:true})})
+ await waitReady(2400)
+ const cd=await page.context().newCDPSession(page)
+ for(let i=0;i<20;i++){
+   await page.locator('#overview button[aria-haspopup="dialog"]').click()
+   await page.waitForSelector('dialog[open] iframe:not([inert])')
+   await page.locator('dialog[open] button').click()
+   await waitReady(180)
+   if([0,9,19].includes(i)){
+    await cd.send('HeapProfiler.collectGarbage')
+    log('interaction',port,i+1,await page.evaluate(()=>window.vitals),await cd.send('Memory.getDOMCounters'),(await cd.send('Runtime.getHeapUsage')).usedSize)
+   }
+ }
+ await page.close()
+}
+function waitReady(ms){return new Promise(r=>setTimeout(r,ms))}
 const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2})
 const local='http://127.0.0.1:4312/'
 const url='https://owhome.github.io/'

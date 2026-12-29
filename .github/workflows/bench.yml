@@ -74,11 +74,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm generate
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: 031d91c98e35d4aa2e7c2ca8b94fd0b9f03dff7e
+          path: original
+      - run: cd original && pnpm install --frozen-lockfile && pnpm generate
       - run: |
           cd "$RUNNER_TEMP"
-          npm install puppeteer-core@24 playwright@1.58.2 eslint@9 eslint-plugin-vue@10 vue-eslint-parser@10 @typescript-eslint/parser@8 typescript@5
+          npm install web-vitals@5 lighthouse@13.0.1 playwright@1.58.2 eslint@9 eslint-plugin-vue@10 vue-eslint-parser@10 @typescript-eslint/parser@8 typescript@5
           npx playwright install chromium
       - run: |
           python3 -m http.server 4312 --bind 127.0.0.1 -d .output/public >/dev/null 2>&1 &
+          python3 -m http.server 4311 --bind 127.0.0.1 -d original/.output/public >/dev/null 2>&1 &
           cp verify.mjs "$RUNNER_TEMP/"
           xvfb-run -a node "$RUNNER_TEMP/verify.mjs"
+          for port in 4311 4312 4311 4312 4311 4312; do
+            "$RUNNER_TEMP/node_modules/.bin/lighthouse" http://127.0.0.1:$port/ --only-categories=performance --chrome-flags="--headless" --quiet --output=json --output-path=./lh.json
+            node -e "const l=require('./lh.json'); console.log('RESULT LH $port',l.categories.performance.score,...['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','first-contentful-paint','total-byte-weight'].map(k=>l.audits[k].numericValue))"
+          done

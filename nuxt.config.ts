@@ -16,7 +16,13 @@ export default defineNuxtConfig({
   fonts: {
     provider: 'npm',
     families: [
-      { name: 'Manrope Variable', global: true, weights: [600, 800], subsets: ['latin', 'cyrillic'] },
+      {
+        name: 'Manrope Variable',
+        global: true,
+        preload: { subsets: ['latin', 'cyrillic'] },
+        weights: [600, 800],
+        subsets: ['latin', 'cyrillic'],
+      },
     ],
   },
   ogImage: {

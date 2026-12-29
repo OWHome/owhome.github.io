@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowDown, Plus, ArrowUpRight, CodeXml, ShieldCheck } from '@lucide/vue'
-import { scroll } from 'motion'
 import { faq, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 

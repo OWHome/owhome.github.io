@@ -29,6 +29,26 @@ const {
   app: { baseURL },
   public: { interactivePreview },
 } = useRuntimeConfig()
+// The theme bootstrap runs first. Start only the matching still image
+// before CSS discovery, even when a saved palette overrides the OS.
+if (import.meta.server) {
+  useHead({
+    script: [
+      {
+        innerHTML: `(() => {
+        const image = document.createElement('link')
+        image.rel = 'preload'
+        image.as = 'image'
+        image.fetchPriority = 'high'
+        const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+        const suffix = matchMedia('(width < 640px)').matches ? '-compact' : ''
+        image.href = ${JSON.stringify(baseURL)} + 'overview-' + theme + suffix + '.webp'
+        document.head.append(image)
+      })()`,
+      },
+    ],
+  })
+}
 const route = useRoute()
 const enabled = computed(() => interactivePreview && route.query.preview !== 'static')
 const expanded = useState('preview-open', () => false)
@@ -46,7 +66,9 @@ function open() {
 
 function close() {
   frame.value?.contentDocument?.removeEventListener('keydown', frameKeydown)
-  expanded.value = ready.value = failed.value = false
+  expanded.value = false
+  ready.value = false
+  failed.value = false
   dialog.value?.close()
 }
 watch(enabled, close)
@@ -183,6 +205,7 @@ html.dark .screen {
 dialog .screen {
   aspect-ratio: auto;
   height: 100%;
+  max-height: none;
   background-size: cover;
 }
 @media (width < 640px) {
