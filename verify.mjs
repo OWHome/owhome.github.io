@@ -4,9 +4,25 @@ import ts from '@typescript-eslint/parser'
 import vue from 'eslint-plugin-vue'
 import assert from 'node:assert/strict'
 const log=(...args)=>console.log('RESULT',JSON.stringify(args))
-const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...vue.configs['flat/essential'],{files:['**/*.vue'],languageOptions:{parserOptions:{parser:ts}}},{files:['**/*.ts'],languageOptions:{parser:ts}},{rules:{'no-debugger':'error','no-unreachable':'error','no-dupe-keys':'error','no-constant-condition':'error','no-empty':'error'}}]})
+const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...vue.configs['flat/essential'],{files:['**/*.vue'],languageOptions:{parserOptions:{parser:ts}}},{files:['app/pages/index.vue'],rules:{'vue/multi-word-component-names':'off'}},{files:['**/*.ts'],languageOptions:{parser:ts}},{rules:{'no-debugger':'error','no-unreachable':'error','no-dupe-keys':'error','no-constant-condition':'error','no-empty':'error'}}]})
 const findings=await eslint.lintFiles(['app/components/{NetworkPreview,NetworkStory,SignalWaves,CookieSettings,FeatureGrid}.vue','app/pages/index.vue','app/composables/useLandingMotion.ts','nuxt.config.ts'])
 log('eslint',findings.map(x=>[x.filePath.split('/').pop(),x.errorCount,x.warningCount,x.messages.map(m=>m.message)]))
+const puppeteer=(await import('puppeteer-core')).default
+const browser=await puppeteer.launch({executablePath:chromium.executablePath(),headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
+try{
+const tabs=[]
+const view=()=>Promise.all(tabs.map(t=>t.evaluate(()=>[document.visibilityState,document.getAnimations().filter(a=>a.playState==='running').length,document.querySelectorAll('iframe').length])))
+for(let i=0;i<3;i++){
+ const t=await browser.newPage();tabs.push(t);await t.goto('http://127.0.0.1:4312/');await new Promise(r=>setTimeout(r,2000))
+}
+log('native tabs',await view())
+const measure=()=>Promise.all(tabs.map(async t=>(await t.metrics()).TaskDuration))
+const prev=await measure()
+await new Promise(r=>setTimeout(r,10000))
+log('10s native task ms',(await measure()).map((n,i)=>1000*(n-prev[i])),await view())
+await tabs[0].bringToFront()
+await new Promise(r=>setTimeout(r,1000));log('native switched',await view())
+}finally{await browser.close()}
 const b=await chromium.launch({headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
 const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2})
 const local='http://127.0.0.1:4312/'

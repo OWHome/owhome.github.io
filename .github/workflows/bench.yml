@@ -24,7 +24,7 @@ jobs:
       - run: pnpm generate
       - run: |
           cd "$RUNNER_TEMP"
-          npm install playwright@1.58.2 eslint@9 eslint-plugin-vue@10 vue-eslint-parser@10 @typescript-eslint/parser@8 typescript@5
+          npm install puppeteer-core@24 playwright@1.58.2 eslint@9 eslint-plugin-vue@10 vue-eslint-parser@10 @typescript-eslint/parser@8 typescript@5
           npx playwright install chromium
       - run: |
           python3 -m http.server 4312 --bind 127.0.0.1 -d .output/public >/dev/null 2>&1 &
