@@ -1,9 +1,9 @@
 import {chromium,firefox,webkit} from 'playwright'
-import {readFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
 const url='http://127.0.0.1:4312/'
 const report=(...args)=>console.log('RESULT',JSON.stringify(args))
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
-for (const engine of [chromium,firefox,webkit]){
+for (const engine of process.platform==='darwin'?[firefox]:[chromium,firefox,webkit]){
  let b
  try {
  b=await engine.launch({headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
@@ -27,6 +27,22 @@ for (const engine of [chromium,firefox,webkit]){
  await wait(3000)
  const snapshot=async()=>p.evaluate(()=>[document.visibilityState,window.stats,document.querySelectorAll('iframe').length,document.getAnimations().filter(a=>a.playState==='running').length,document.querySelector('.waves').getBoundingClientRect().width,document.querySelector('#overview').getBoundingClientRect().height,performance.getEntriesByType('resource').reduce((n,r)=>n+r.decodedBodySize,0)])
  report('initial',await snapshot(),req.filter(s=>s.startsWith('preview/')||s.includes('webp')),req.length)
+ if(process.platform==='darwin'){
+ report('mac',process.arch,execFileSync('sysctl',['-n','machdep.cpu.brand_string']).toString())
+ async function mac(k,n){
+ const values=[]
+ for(let i=0;i<n;i++){await wait(1000);let rows=execFileSync('ps',['-axo','pcpu,comm']).toString().split('\n').filter(l=>/firefox|plugin-container/i.test(l));values.push(rows.reduce((a,l)=>a+parseFloat(l),0))}
+ report(k,values,await snapshot())
+ }
+ await mac('idle',60)
+ const t=await ctx.newPage(),u=await ctx.newPage()
+ await t.goto(url);await u.goto(url);await wait(4000)
+ report('tabs',await Promise.all([p,t,u].map(t=>t.evaluate(()=>document.visibilityState))))
+ await mac('three',12)
+ await u.close();await t.close();await p.bringToFront()
+ await p.evaluate(()=>document.querySelector('.waves').style.display='none')
+ await mac('no waves',12)
+ }
  if(engine===chromium){
  const cd=await ctx.newCDPSession(p),browser=await b.newBrowserCDPSession()
  await cd.send('Performance.enable')
@@ -78,6 +94,10 @@ for (const engine of [chromium,firefox,webkit]){
  await p.emulateMedia({colorScheme,reducedMotion:'reduce'})
  await p.reload();await wait(1200)
  report(width,colorScheme,await snapshot(),await p.evaluate(()=>[document.querySelector('#overview img')?.currentSrc,getComputedStyle(document.querySelector('#overview .toolbar+div')).backgroundImage,document.documentElement.scrollWidth]))
+ if(engine===chromium){
+ let jpg=(await p.screenshot({type:'jpeg',quality:68,scale:'css'})).toString('base64')
+ for(let chunk of jpg.match(/.{1,4096}/g))console.log('IMAGE'+width+colorScheme+' '+chunk)
+ }
  await p.locator('#overview button').click()
  await p.waitForSelector('dialog[open] iframe:not([inert])')
  await p.locator('iframe').focus();await p.keyboard.press('Escape')
