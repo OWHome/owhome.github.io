@@ -1,44 +1,19 @@
 <script setup lang="ts">
 import { useSiteSeo } from '~/seo'
-const { counterId, operator, email } = useSitePrivacy()
-const description = 'Согласие на обработку персональных данных для статистики посещений сайта OWHome.'
-useSiteSeo('Согласие на аналитику — OWHome', description, 'Согласие на аналитику')
+
+const { counterId } = useSitePrivacy()
+const description = 'Здесь можно отключить Яндекс Метрику для этого браузера или снова включить её.'
+useSiteSeo('Настройки аналитики — OWHome', description, 'Настройки аналитики')
 </script>
+
 <template>
   <article class="wrap pb-20">
-    <PageHeading
-      label="OWHome · 29 декабря 2026"
-      title="Согласие на аналитику"
-      :description="description"
-    />
-    <div class="grid max-w-3xl gap-5 text-[17px] leading-relaxed">
-      <template v-if="counterId">
-        <p>
-          Нажимая «Разрешить аналитику», я добровольно даю согласие на обработку моих персональных
-          данных. Оператор — {{ operator }}. Цель — подсчёт посещений и оценка популярности страниц сайта
-          OWHome с помощью Яндекс Метрики.
-        </p>
-        <p>
-          Я разрешаю автоматизированный сбор, запись, систематизацию, накопление, хранение, извлечение,
-          использование, передачу ООО «ЯНДЕКС», обезличивание, блокирование, удаление и уничтожение
-          следующих данных: IP-адреса, идентификаторов cookie и локального хранилища, сведений об
-          устройстве, браузере и операционной системе, времени визита и адресов просмотренных страниц.
-        </p>
-        <p>
-          Согласие действует в этом браузере 180 дней с момента выбора. Я могу отказаться без ограничений
-          доступа к сайту или отозвать согласие раньше через «Настройки cookie» внизу страницы либо по
-          адресу <a class="break-all" :href="'mailto:' + email">{{ email }}</a>.
-        </p>
-        <p>Открытие этой страницы не означает согласия.</p>
-      </template>
-      <p v-else>Аналитика отключена. Согласие не запрашивается.</p>
-      <NuxtLink to="/privacy">Политика обработки персональных данных</NuxtLink>
+    <PageHeading label="OWHome" title="Настройки аналитики" :description="description" />
+    <div v-if="counterId" class="mb-6">
+      <AnalyticsToggle />
+      <noscript>Без JavaScript счётчик не работает.</noscript>
     </div>
+    <p v-else class="mb-6">Аналитика отключена.</p>
+    <NuxtLink class="text-accent underline" to="/privacy#statistics">Политика обработки данных</NuxtLink>
   </article>
 </template>
-<style scoped>
-a {
-  color: var(--brand);
-  text-decoration: underline;
-}
-</style>
