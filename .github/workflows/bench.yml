@@ -1,0 +1,34 @@
+name: Profile production landing
+on:
+  push:
+    branches: [perf/landing-bench-031d91c]
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NUXT_TELEMETRY_DISABLED: '1'
+      NUXT_SITE_URL: https://owhome.github.io
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm generate
+      - run: |
+          cd "$RUNNER_TEMP"
+          npm install playwright@1.58.2 lighthouse@13.0.1
+          npx playwright install --with-deps chromium firefox webkit
+      - run: |
+          python3 -m http.server 4312 --bind 127.0.0.1 -d .output/public >/dev/null 2>&1 &
+          cp bench.mjs "$RUNNER_TEMP/"
+          xvfb-run -a node "$RUNNER_TEMP/bench.mjs"
+          "$RUNNER_TEMP/node_modules/.bin/lighthouse" http://127.0.0.1:4312/ --only-categories=performance --chrome-flags="--headless" --quiet --output=json --output-path=./lh.json
+          node -e "const l=require('./lh.json'); console.log('RESULT LH',l.categories.performance.score,...['largest-contentful-paint','total-blocking-time','cumulative-layout-shift','first-contentful-paint'].map(k=>l.audits[k].numericValue))"
