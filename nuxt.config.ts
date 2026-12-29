@@ -8,6 +8,8 @@ const version = '0.3.6'
 const origin = process.env.NUXT_SITE_URL
 const baseURL = process.env.NUXT_APP_BASE_URL || '/'
 
+const isOWHome = origin?.replace(/\/$/, '') === 'https://owhome.github.io'
+
 export default defineNuxtConfig({
   modules: ['@nuxt/fonts', 'nuxt-og-image'],
   site: { name: 'OWHome', url: origin },
@@ -39,6 +41,9 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
+      metrikaId: isOWHome ? '116204977' : '',
+      privacyOperator: isOWHome ? 'Кирилл (PerchikKirill)' : '',
+      privacyEmail: isOWHome ? 'kiriil.lapshin2022@gmail.com' : '',
       siteUrl: origin ? new URL(baseURL, origin).href : '',
       version,
       interactivePreview: true,

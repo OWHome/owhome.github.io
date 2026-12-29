@@ -56,8 +56,12 @@ const groups = [
         </NuxtLink>
       </nav>
     </div>
-    <p class="wrap border-t border-line py-6 text-sm text-muted">
-      Независимый проект, не связанный с командой OpenWrt
-    </p>
+    <div
+      class="wrap flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-sm text-muted"
+    >
+      <p class="mr-auto">Независимый проект, не связанный с командой OpenWrt</p>
+      <NuxtLink class="hover:text-brand" to="/privacy">Политика обработки данных</NuxtLink>
+      <CookieSettings />
+    </div>
   </footer>
 </template>
