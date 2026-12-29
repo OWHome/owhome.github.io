@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trackGoal } from '~/siteGoals'
 import { LoaderCircle, Maximize2, X } from '@lucide/vue'
 
 const isDark = inject('isDark', ref(false))
@@ -43,6 +44,7 @@ function setExpanded(open: boolean) {
   if (open) {
     inlineHeight.value = el.offsetHeight
     el.showModal()
+    trackGoal('demo_expand', { layout: width.value >= 820 ? 'desktop' : 'compact' })
   } else {
     el.close()
     inlineHeight.value = undefined

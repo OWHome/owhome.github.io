@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowDown, Plus, ArrowUpRight, CodeXml, ShieldCheck } from '@lucide/vue'
 import { animate, inView, scroll, stagger } from 'motion'
+import { trackGoal } from '~/siteGoals'
 import { faq, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
 
@@ -118,6 +119,9 @@ useLandingMotion(
           :key="question"
           class="group border-b border-line"
           name="faq"
+          @toggle="
+            ($event.currentTarget as HTMLDetailsElement).open && trackGoal('faq_open', { question })
+          "
         >
           <summary
             class="flex items-center justify-between gap-5 py-6 text-lg font-bold tracking-tight hover:text-accent"
