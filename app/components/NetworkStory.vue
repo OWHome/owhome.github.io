@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, Laptop, LockKeyhole, Router, Activity, Wifi, CircleCheck } from '@lucide/vue'
-import { animate, inView, scroll } from 'motion'
+import { scroll } from 'motion'
 
 const steps = [
   {
@@ -30,48 +30,31 @@ const list = useTemplateRef('list')
 const diagram = useTemplateRef('diagram')
 const offset = ['start 60%', 'end 40%'] as const
 
-// Keep the displayed status in sync even when motion is disabled.
-let stopTracking: VoidFunction
-onMounted(() => {
-  stopTracking = scroll(
-    (progress) => {
-      active.value = Math.min(steps.length - 1, Math.floor(progress * steps.length))
-    },
-    { target: list.value!, offset: [...offset] },
-  )
-})
-onBeforeUnmount(() => stopTracking())
+const story = useTemplateRef('story')
+// The status remains meaningful with reduced motion. Update it and the
+// progress bar from the same measurements, only while the section is visible.
+useLandingMotion(
+  story,
+  () => {
+    const bar = diagram.value!.querySelector<HTMLElement>('.progress')!
+    return scroll(
+      (progress) => {
+        active.value = Math.min(steps.length - 1, Math.floor(progress * steps.length))
+        bar.style.transform = `scaleX(${progress})`
+      },
+      { target: list.value!, offset: [...offset] },
+    )
+  },
+  'all',
+)
 
 useLandingMotion(diagram, (el) => {
-  scroll(animate('.progress', { scaleX: [0, 1] }, { ease: 'linear' }), {
-    target: list.value!,
-    offset: [...offset],
-  })
-  inView(el, () => {
-    const signal = animate(
-      '.packet',
-      {
-        transform: ['translateX(-100%)', 'translateX(100%)'],
-      },
-      { repeat: Infinity, duration: 2.4, delay: (i) => i * 1.2, ease: 'linear' },
-    )
-    const ring = animate(
-      '.ring',
-      {
-        scale: [1, 1.95],
-        opacity: [0.55, 0],
-      },
-      { repeat: Infinity, duration: 1.2, ease: 'easeOut' },
-    )
-    return () => {
-      signal.cancel()
-      ring.cancel()
-    }
-  })
+  el.classList.add('playing')
+  return () => el.classList.remove('playing')
 })
 </script>
 <template>
-  <section id="how" class="wrap section">
+  <section ref="story" id="how" class="wrap section">
     <p class="kicker">Как работает</p>
     <h2>От подключения <span class="shine">до обзора сети</span></h2>
     <div class="mt-10 grid items-start gap-8 md:grid-cols-2 md:gap-16">
@@ -145,6 +128,33 @@ useLandingMotion(diagram, (el) => {
   overflow: hidden;
   background: linear-gradient(#ffffff45, #ffffff45) center / 100% 1px no-repeat;
 }
+@keyframes packet {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+.playing .packet {
+  animation: packet 2.4s linear infinite;
+}
+.playing .hub + .wire .packet {
+  animation-delay: 1.2s;
+}
+.playing .ring {
+  animation: ring 1.2s ease-out infinite;
+}
 .packet {
   height: 12px;
   background:
@@ -179,8 +189,8 @@ useLandingMotion(diagram, (el) => {
     0 0 0 23px #ffffff0a,
     0 0 50px color-mix(in srgb, var(--color-glow) 44%, transparent);
 }
-.hub svg,
-.status {
+.playing .hub svg,
+.playing .status {
   animation: appear 0.38s ease-out;
 }
 .step {

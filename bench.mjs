@@ -72,33 +72,41 @@ for (const engine of process.platform==='darwin'?[firefox]:[chromium,firefox,web
  await sample('three',6000)
  for(const t of tabs)await t.close()
  await p.bringToFront()
- await p.locator('#features').evaluate(e=>e.scrollIntoView({behavior:'instant'}));await wait(2500);await sample('below',4000)
+ await p.locator('#features').evaluate(e=>e.scrollIntoView({behavior:'instant'}));await wait(2500);await sample('below',4000);report('offscreen',await snapshot())
  await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await wait(800)
  await cd.send('HeapProfiler.collectGarbage');await sample('pre-open',1000)
  for(let i=0;i<10;i++){
- await p.locator('#overview button').click()
+ await p.locator('#overview > div button').click()
  await p.waitForSelector('dialog[open] iframe:not([inert])')
  if(i===0)await sample('modal',4000)
- if(i%3===0)await p.locator('#overview button').click()
+ if(i%3===0)await p.locator('dialog button').click()
  if(i%3===1){await p.locator('iframe').focus();await p.keyboard.press('Escape')}
  if(i%3===2)await p.mouse.click(2,2)
  await p.waitForSelector('dialog[open]',{state:'detached'})
  }
  await wait(500);await cd.send('HeapProfiler.collectGarbage');await sample('closed10',3000)
  report('after',p.frames().length,req.filter(x=>x.endsWith('showcase.html')).length)
+ for(let n=0;n<5;n++)for(const target of ['#how','#features','.intro']){
+ await p.locator(target).evaluate(e=>e.scrollIntoView({behavior:'instant'}));await wait(250)
+ }
+ await wait(1800);report('cycles',await snapshot())
+ await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))})
+ await wait(500);await trace('simulated-hidden');await sample('simulated-hidden',3000)
+ await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))})
+ await wait(700);report('resumed',await snapshot())
  await p.evaluate(()=>document.querySelector('.waves').style.display='none')
  await wait(600);await trace('no waves');await sample('no waves',4000)
  }
  for(let width of [390,1440])for(let colorScheme of ['light','dark']){
  await p.setViewportSize({width,height:width===390?844:900})
  await p.emulateMedia({colorScheme,reducedMotion:'reduce'})
- await p.reload();await wait(1200)
+ req.length=0;await p.reload();await wait(1200);report('assets',req.filter(x=>x.startsWith('preview/')||x.includes('webp')))
  report(width,colorScheme,await snapshot(),await p.evaluate(()=>[document.querySelector('#overview img')?.currentSrc,getComputedStyle(document.querySelector('#overview .toolbar+div')).backgroundImage,document.documentElement.scrollWidth]))
  if(engine===chromium){
  let jpg=(await p.screenshot({type:'jpeg',quality:68,scale:'css'})).toString('base64')
  for(let chunk of jpg.match(/.{1,4096}/g))console.log('IMAGE'+width+colorScheme+' '+chunk)
  }
- await p.locator('#overview button').click()
+ await p.locator('#overview > div button').click()
  await p.waitForSelector('dialog[open] iframe:not([inert])')
  await p.locator('iframe').focus();await p.keyboard.press('Escape')
  await p.waitForSelector('dialog[open]',{state:'detached'})

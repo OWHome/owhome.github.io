@@ -24,6 +24,9 @@ export default defineNuxtConfig({
     includeTwitter: true,
   },
   compatibilityDate: '2026-01-01',
+  experimental: {
+    defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } },
+  },
   devtools: { enabled: false },
   css: ['~/assets/main.css'],
   vite: { plugins: [tailwindcss()] },
