@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Cookie, X } from '@lucide/vue'
 import { clearMetrikaStorage, startMetrika } from '~/metrika'
 
 const { counterId } = useSitePrivacy()
@@ -65,22 +66,35 @@ onMounted(() => {
     <Transition name="notice">
       <section
         v-if="visible"
-        aria-label="Уведомление о cookie"
-        class="cookie-panel fixed z-50 overflow-y-auto rounded-2xl bg-black/90 p-4 text-white shadow-lg sm:p-6 print:hidden"
+        aria-labelledby="cookie-title"
+        class="surface cookie-panel fixed z-50 overflow-y-auto p-5 text-sm text-ink sm:p-6 print:hidden"
+        @keydown.esc="save('seen')"
       >
-        <p class="font-semibold">Используем cookie</p>
-        <p class="mt-2 text-sm leading-relaxed text-white/80">
-          Сайт использует cookie Яндекс Метрики. Как отключить аналитику, читайте в
-          <NuxtLink class="underline underline-offset-3" to="/privacy#statistics" @click="save('seen')"
-            >политике обработки данных</NuxtLink
-          >.
+        <div class="flex items-center gap-2">
+          <Cookie class="text-accent" :size="22" aria-hidden="true" />
+          <h2 id="cookie-title" class="text-xl">Cookie и аналитика</h2>
+          <button
+            class="header-action -my-2 -mr-2 ml-auto"
+            aria-label="Закрыть уведомление"
+            @click="save('seen')"
+          >
+            <X />
+          </button>
+        </div>
+        <p class="mt-3 leading-relaxed text-muted">
+          Сайт запоминает тему оформления в cookie. Яндекс Метрика использует cookie и данные браузера,
+          чтобы мы видели, какие страницы посещают чаще. Отключить аналитику можно внизу сайта.
         </p>
-        <button
-          class="mt-4 min-h-11 w-full rounded-xl bg-white/15 text-sm font-semibold hover:bg-white/25"
-          @click="save('seen')"
+        <div
+          class="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-semibold text-accent underline underline-offset-4"
         >
-          Хорошо
-        </button>
+          <NuxtLink to="/privacy#statistics" @click="save('seen')">Политика обработки данных</NuxtLink>
+          <NuxtLink to="/consent" @click="save('seen')">Настройки аналитики</NuxtLink>
+        </div>
+        <div class="mt-5 grid gap-2 min-[480px]:grid-cols-2">
+          <button class="pill" @click="save('off')">Отключить аналитику</button>
+          <button class="pill primary" @click="save('seen')">Хорошо</button>
+        </div>
       </section>
     </Transition>
   </Teleport>
@@ -90,13 +104,14 @@ onMounted(() => {
 .cookie-panel {
   bottom: max(12px, env(safe-area-inset-bottom));
   right: max(12px, env(safe-area-inset-right));
-  width: min(300px, 100% - 24px);
+  width: min(460px, 100% - 24px);
   max-height: calc(100dvh - 32px);
+  box-shadow: 0 10px 48px var(--shadow);
 }
-@media (width < 480px) {
-  .cookie-panel {
-    width: calc(100% - 24px);
-  }
+.cookie-panel .pill {
+  font-size: 14px;
+  height: 44px;
+  padding-inline: 12px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .notice-enter-active,
