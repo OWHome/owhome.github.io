@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Activity, ArrowUpRight, Blocks, Laptop, Smartphone, Tv, Wifi } from '@lucide/vue'
 
-import { animate, inView, stagger } from 'motion'
-
 const devices = [
   { icon: Laptop, name: 'MacBook Pro', connection: '5 ГГц' },
   { icon: Smartphone, name: 'iPhone', connection: '2,4 ГГц' },
@@ -15,63 +13,23 @@ const diagnostics = [
 ]
 
 const grid = useTemplateRef('features')
-useLandingMotion(grid, () => {
-  const ease = [0.2, 0.75, 0.2, 1] as const
-  inView('article', (card) => {
-    animate(
-      card,
-      { opacity: [0, 1], y: [36, 0] },
-      {
-        duration: 0.6,
-        ease,
-      },
+useLandingReveals(grid, {
+  article: (el) => reveal([el], { opacity: 0, transform: 'translateY(36px)' }, 600),
+  '.devices': (el) => {
+    // Motion spring (stiffness 260, damping 19), sampled once for native playback.
+    const bounce =
+      'linear(0, .1064, .3372, .5914, .8093, .9651, 1.057, 1.0962, 1.099, 1.0814, 1.0561, 1.0314, 1.0118, .9989, .992, .9898, .9906, .9928, .9954, .9977, .9994, 1.0005, 1)'
+    return reveal(
+      el.children,
+      { opacity: 0, transform: 'translateY(14px) scale(0.82)' },
+      700,
+      90,
+      CSS.supports('animation-timing-function', bounce) ? bounce : undefined,
     )
-  })
-  inView('.devices', (group) => {
-    animate(
-      group.children,
-      { scale: [0.82, 1], opacity: [0, 1], y: [14, 0] },
-      {
-        type: 'spring',
-        stiffness: 260,
-        damping: 19,
-        delay: stagger(0.09),
-      },
-    )
-  })
-  inView('.bars', (chart) => {
-    animate(
-      chart.children,
-      { scaleY: [0.04, 1] },
-      {
-        duration: 0.56,
-        delay: stagger(0.018),
-        ease,
-      },
-    )
-  })
-  inView('.bands', (bands) => {
-    animate(
-      bands.querySelectorAll('.level'),
-      { scaleX: [0, 1] },
-      {
-        duration: 0.8,
-        delay: stagger(0.12),
-        ease,
-      },
-    )
-  })
-  inView('.diagnostics', (table) => {
-    animate(
-      table.children,
-      { x: [-12, 0], opacity: [0, 1] },
-      {
-        duration: 0.45,
-        delay: stagger(0.1),
-        ease,
-      },
-    )
-  })
+  },
+  '.bars': (el) => reveal(el.children, { transform: 'scaleY(0.04)' }, 560, 18),
+  '.bands': (el) => reveal(el.querySelectorAll('.level'), { transform: 'scaleX(0)' }, 800, 120),
+  '.diagnostics': (el) => reveal(el.children, { opacity: 0, transform: 'translateX(-12px)' }, 450, 100),
 })
 </script>
 <template>
@@ -90,8 +48,7 @@ useLandingMotion(grid, () => {
         <article class="surface lg:col-span-3">
           <h3>Кто подключён</h3>
           <p>
-            Найдите устройство по имени, IP или MAC. Дайте ему понятное имя, чтобы узнать в следующий
-            раз
+            Найдите устройство по имени, IP или MAC. Дайте ему понятное имя, чтобы узнать в следующий раз
           </p>
           <div class="devices grid grid-cols-3 gap-2">
             <div v-for="d in devices" :key="d.name" class="mini">

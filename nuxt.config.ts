@@ -16,7 +16,13 @@ export default defineNuxtConfig({
   fonts: {
     provider: 'npm',
     families: [
-      { name: 'Manrope Variable', global: true, weights: [600, 800], subsets: ['latin', 'cyrillic'] },
+      {
+        name: 'Manrope Variable',
+        global: true,
+        preload: { subsets: ['latin', 'cyrillic'] },
+        weights: [600, 800],
+        subsets: ['latin', 'cyrillic'],
+      },
     ],
   },
   ogImage: {
@@ -24,6 +30,9 @@ export default defineNuxtConfig({
     includeTwitter: true,
   },
   compatibilityDate: '2026-01-01',
+  experimental: {
+    defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } },
+  },
   devtools: { enabled: false },
   css: ['~/assets/main.css'],
   vite: { plugins: [tailwindcss()] },

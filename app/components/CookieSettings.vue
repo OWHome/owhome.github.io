@@ -35,10 +35,21 @@ onMounted(() => {
     (value, _, onCleanup) => {
       visible.value = false
       if (value !== 'new') return
-      const timer = setTimeout(() => {
-        visible.value = true
-      }, 1000)
-      onCleanup(() => clearTimeout(timer))
+      let timer: ReturnType<typeof setTimeout>
+      function schedule() {
+        clearTimeout(timer)
+        if (!document.hidden && !visible.value) {
+          timer = setTimeout(() => {
+            visible.value = true
+          }, 1000)
+        }
+      }
+      schedule()
+      document.addEventListener('visibilitychange', schedule)
+      onCleanup(() => {
+        clearTimeout(timer)
+        document.removeEventListener('visibilitychange', schedule)
+      })
     },
     { immediate: true },
   )

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowDown, Plus, ArrowUpRight, CodeXml, ShieldCheck } from '@lucide/vue'
-import { animate, inView, scroll, stagger } from 'motion'
 import { trackGoal } from '~/siteGoals'
 import { faq, repo } from '~/content'
 import { useSiteSeo } from '~/seo'
@@ -18,50 +17,12 @@ const sections = [
 ] as const
 
 const landing = useTemplateRef('landing')
-useLandingMotion(landing, () => {
-  const ease = [0.2, 0.75, 0.2, 1] as const
-  animate('.intro .shine', { backgroundPosition: ['100% 50%', '0% 50%'] }, { duration: 1.6, ease })
-  inView('h2, #how .step', (el) => {
-    animate(el, { opacity: [0, 1], y: [24, 0] }, { duration: 0.65, ease })
-  })
-  inView(
-    '#faq',
-    (el) => {
-      animate(
-        el.querySelectorAll('details'),
-        { opacity: [0, 1], y: [16, 0] },
-        {
-          duration: 0.5,
-          delay: stagger(0.065),
-          ease,
-        },
-      )
-    },
-    { amount: 0.12 },
-  )
+useLandingReveals(landing, {
+  '.intro .shine': (el) => reveal([el], { backgroundPosition: '100% 50%' }, 1600),
+  'h2, #how .step': (el) => reveal([el], { opacity: 0, transform: 'translateY(24px)' }, 650),
+  '#faq': (el) =>
+    reveal(el.querySelectorAll('details'), { opacity: 0, transform: 'translateY(16px)' }, 500, 65),
 })
-
-useLandingMotion(
-  landing,
-  (root) => {
-    // Use the untransformed intro as the scroll reference, keeping the iframe interactive.
-    const target = root.querySelector<HTMLElement>('.intro')!
-    scroll(
-      animate(
-        '#overview',
-        {
-          transform: [
-            'perspective(1600px) rotateX(8deg) scale(0.96)',
-            'perspective(1600px) rotateX(0deg) scale(1)',
-          ],
-        },
-        { ease: 'linear' },
-      ),
-      { target, offset: ['start 80px', 'end 140px'] },
-    )
-  },
-  '(min-width: 900px)',
-)
 </script>
 <template>
   <div ref="landing">

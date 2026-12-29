@@ -1,61 +1,86 @@
 <script setup lang="ts">
 import { trackGoal } from '~/siteGoals'
+import { scroll } from 'motion'
 import { LoaderCircle, Maximize2, X } from '@lucide/vue'
 
+const overview = useTemplateRef('overview')
+useLandingMotion(
+  overview,
+  (el) => {
+    const target = el.parentElement!.querySelector<HTMLElement>('.intro')!
+    const stop = scroll(
+      (progress) => {
+        const tilt = 1 - progress
+        el.style.transform = tilt
+          ? `perspective(1600px) rotateX(${8 * tilt}deg) scale(${1 - 0.04 * tilt})`
+          : 'none'
+      },
+      { target, offset: ['start 80px', 'end 140px'] },
+    )
+    return () => {
+      stop()
+      if (!expanded.value) el.style.removeProperty('transform')
+    }
+  },
+  '(min-width: 900px) and (prefers-reduced-motion: no-preference)',
+)
+
 const isDark = inject('isDark', ref(false))
-const { baseURL } = useRuntimeConfig().app
-const image = computed(() => baseURL + (isDark.value ? 'overview-dark' : 'overview-light'))
+const {
+  app: { baseURL },
+  public: { interactivePreview },
+} = useRuntimeConfig()
+// The theme bootstrap runs first. Start only the matching still image
+// before CSS discovery, even when a saved palette overrides the OS.
+if (import.meta.server) {
+  useHead({
+    script: [
+      {
+        innerHTML: `(() => {
+        const image = document.createElement('link')
+        image.rel = 'preload'
+        image.as = 'image'
+        image.fetchPriority = 'high'
+        const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+        const suffix = matchMedia('(width < 640px)').matches ? '-compact' : ''
+        image.href = ${JSON.stringify(baseURL)} + 'overview-' + theme + suffix + '.webp'
+        document.head.append(image)
+      })()`,
+      },
+    ],
+  })
+}
 const route = useRoute()
-const { interactivePreview } = useRuntimeConfig().public
 const enabled = computed(() => interactivePreview && route.query.preview !== 'static')
+const expanded = useState('preview-open', () => false)
 const ready = ref(false)
 const failed = ref(false)
-const interactive = computed(() => enabled.value && !failed.value)
-const viewport = ref<HTMLElement>()
-const frame = ref<HTMLIFrameElement>()
-const dialog = ref<HTMLDialogElement>()
-const inlineHeight = ref<number>()
-const expanded = computed(() => inlineHeight.value !== undefined)
-const width = ref(0)
+const frame = useTemplateRef('frame')
+const dialog = useTemplateRef('dialog')
 const src = baseURL + 'preview/tools/showcase.html'
-const desktop = computed(() => !expanded.value && width.value >= 820)
-let observer: ResizeObserver
-onMounted(() => {
-  width.value = viewport.value!.clientWidth
-  observer = new ResizeObserver(([entry]) => {
-    if (entry) width.value = entry.contentRect.width
-  })
-  observer.observe(viewport.value!)
-  // The server-rendered iframe can finish loading before Vue attaches its listener.
-  const doc = frame.value?.contentDocument
-  if (doc?.readyState === 'complete' && doc.URL !== 'about:blank') loaded()
-})
-onUnmounted(() => observer.disconnect())
-watch(enabled, () => {
-  dialog.value?.close()
-  ready.value = false
-  failed.value = false
-})
 
-function setExpanded(open: boolean) {
-  const el = dialog.value
-  if (!el || el.open === open) return
-
-  if (open) {
-    inlineHeight.value = el.offsetHeight
-    el.showModal()
-    trackGoal('demo_expand', { layout: width.value >= 820 ? 'desktop' : 'compact' })
-  } else {
-    el.close()
-    inlineHeight.value = undefined
-    width.value = viewport.value!.clientWidth
-  }
+function open() {
+  if (!enabled.value || !dialog.value || dialog.value.open) return
+  const layout = overview.value!.querySelector('.screen')!.clientWidth >= 820 ? 'desktop' : 'compact'
+  dialog.value.showModal()
+  expanded.value = true
+  trackGoal('demo_expand', { layout })
 }
 
+function close() {
+  frame.value?.contentDocument?.removeEventListener('keydown', frameKeydown)
+  expanded.value = false
+  ready.value = false
+  failed.value = false
+  dialog.value?.close()
+}
+watch(enabled, close)
+onBeforeUnmount(close)
+
 function frameKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && !event.defaultPrevented && dialog.value?.open) {
+  if (event.key === 'Escape' && !event.defaultPrevented) {
     event.preventDefault()
-    setExpanded(false)
+    close()
   }
 }
 
@@ -67,89 +92,83 @@ function syncTheme() {
   root.style.colorScheme = isDark.value ? 'dark' : 'light'
 }
 watch(isDark, syncTheme)
-function loaded() {
+
+function loaded(event: Event) {
+  if (!expanded.value || event.target !== frame.value) return
+  const doc = frame.value?.contentDocument
+  if (!doc?.querySelector('#app main')) {
+    failed.value = true
+    return
+  }
   syncTheme()
-  frame.value?.contentDocument?.addEventListener('keydown', frameKeydown)
-  ready.value = !!frame.value?.contentDocument?.querySelector('#app main')
-  failed.value = !ready.value
+  doc.addEventListener('keydown', frameKeydown)
+  ready.value = true
 }
 </script>
 
 <template>
-  <div
-    id="overview"
-    class="mx-auto w-[min(412px,92%)] sm:w-[min(1060px,90%)]"
-    :style="{ height: inlineHeight && inlineHeight + 'px' }"
-  >
-    <dialog
-      ref="dialog"
-      class="window w-full"
-      aria-label="OWHome с виртуальным роутером"
-      @click.self="setExpanded(false)"
-      @cancel.prevent="setExpanded(false)"
-      @close="inlineHeight = undefined"
-    >
-      <div
-        class="toolbar relative h-10 items-center justify-center border-b border-line bg-raised text-[13px] font-bold sm:flex"
-        :class="interactive ? 'flex' : 'hidden'"
-      >
+  <div ref="overview" id="overview" class="mx-auto w-[min(412px,92%)] sm:w-[min(1060px,90%)]">
+    <div class="window w-full">
+      <div class="toolbar">
         <Wordmark />
-        <button
-          v-if="ready"
-          type="button"
-          :aria-haspopup="expanded ? undefined : 'dialog'"
-          class="absolute right-1 inline-flex h-9 min-w-10 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold text-muted hover:bg-panel hover:text-accent"
-          @click="setExpanded(!expanded)"
-        >
-          <span class="max-sm:sr-only">{{ expanded ? 'Закрыть' : 'Развернуть' }}</span>
-          <X v-if="expanded" :size="18" aria-hidden="true" />
-          <Maximize2 v-else :size="15" aria-hidden="true" />
+        <button v-if="enabled" type="button" aria-haspopup="dialog" @click="open">
+          <span class="max-sm:sr-only">Развернуть</span>
+          <Maximize2 :size="15" aria-hidden="true" />
         </button>
       </div>
-      <div ref="viewport" class="relative overflow-clip" :class="{ interactive }">
-        <picture v-if="!interactive">
-          <source media="(width < 640px)" :srcset="image + '-compact.webp'" width="412" height="864" />
-          <img
-            :src="image + '.webp'"
-            width="1200"
-            height="790"
-            class="w-full"
-            fetchpriority="high"
-            alt="Обзор домашней сети в OWHome. К роутеру OpenWrt One подключено семь устройств. На графике видна скорость загрузки и отдачи за последние десять минут"
-          />
-        </picture>
+      <div
+        class="screen"
+        role="img"
+        aria-label="Обзор домашней сети в OWHome. К роутеру OpenWrt One подключено семь устройств. На графике видна скорость загрузки и отдачи за последние десять минут"
+      ></div>
+    </div>
+    <dialog
+      ref="dialog"
+      class="window"
+      aria-label="OWHome с виртуальным роутером"
+      @click.self="close"
+      @cancel.prevent="close"
+      @close="!dialog?.open && close()"
+    >
+      <div class="toolbar">
+        <Wordmark />
+        <button type="button" autofocus @click="close">
+          <span class="max-sm:sr-only">Закрыть</span>
+          <X :size="18" aria-hidden="true" />
+        </button>
+      </div>
+      <div v-if="expanded" class="screen relative overflow-clip" :aria-busy="!ready && !failed">
         <div
-          v-else-if="!ready"
+          v-if="!ready"
           role="status"
-          class="absolute inset-0 grid place-items-center text-accent"
+          class="absolute inset-0 grid place-items-center bg-base/65 text-accent"
         >
-          <LoaderCircle :size="28" class="motion-safe:animate-spin" aria-hidden="true" />
-          <span class="sr-only">Загружаем OWHome</span>
+          <div class="surface flex items-center gap-3 px-5 py-3 text-sm font-bold shadow-lg">
+            <template v-if="failed">Не удалось загрузить OWHome</template>
+            <template v-else>
+              <LoaderCircle :size="22" class="motion-safe:animate-spin" aria-hidden="true" />
+              Загружаем OWHome
+            </template>
+          </div>
         </div>
         <iframe
-          v-if="interactive"
+          v-if="!failed"
           ref="frame"
-          loading="lazy"
           :src="src"
           title="OWHome с виртуальным роутером. Можно переключать вкладки"
-          class="absolute left-0 top-0 origin-top-left border-0 motion-safe:transition-opacity"
+          class="absolute inset-0 size-full border-0 bg-base motion-safe:transition-opacity motion-safe:duration-300"
           :class="{ 'pointer-events-none opacity-0': !ready }"
           :inert="!ready"
-          :style="{
-            width: desktop ? '1200px' : '100%',
-            height: desktop ? '790px' : '100%',
-            transform: desktop ? 'scale(' + width / 1200 + ')' : undefined,
-          }"
           @load="loaded"
+          @error="failed = true"
         />
       </div>
     </dialog>
   </div>
 </template>
-
 <style scoped>
+@reference '../assets/main.css';
 .window {
-  container-type: inline-size;
   max-width: none;
   max-height: none;
   color: inherit;
@@ -164,21 +183,13 @@ function loaded() {
     0 28px 80px var(--shadow),
     0 3px 14px var(--wash);
 }
-/* Keep the same iframe mounted when the dialog moves into the top layer. */
-.window:not([open]) {
-  display: block;
-  position: static;
-}
-.window[open] {
+dialog[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   width: min(1440px, 96vw);
   height: min(1000px, 94dvh);
 }
-.window[open] .interactive {
-  aspect-ratio: auto;
-  height: 100%;
-}
+
 .window::backdrop {
   background: color-mix(in srgb, var(--color-illustration) 65%, transparent);
   backdrop-filter: blur(6px);
@@ -186,35 +197,41 @@ function loaded() {
 :global(html:has(#overview dialog:modal)) {
   overflow: hidden;
 }
-.interactive {
+/* The palette is set before first paint. Only the matching Retina asset is fetched. */
+.screen {
+  background: url('/overview-light.webp') center top / 100% auto no-repeat;
   aspect-ratio: 1200 / 790;
 }
-@container (width < 820px) {
-  .interactive {
+html.dark .screen {
+  background-image: url('/overview-dark.webp');
+}
+dialog .screen {
+  aspect-ratio: auto;
+  height: 100%;
+  max-height: none;
+  background-size: cover;
+}
+@media (width < 640px) {
+  .screen {
+    background-image: url('/overview-light-compact.webp');
     aspect-ratio: auto;
     height: clamp(460px, 76svh, 720px);
+    background-size: 100% auto;
+    max-height: calc(92vw * 864 / 412 - 5px);
+  }
+  html.dark .screen {
+    background-image: url('/overview-dark-compact.webp');
   }
 }
+.toolbar {
+  @apply relative flex h-10 items-center justify-center border-b border-line bg-raised text-[13px] font-bold;
+}
+.toolbar button {
+  @apply absolute right-1 inline-flex h-9 min-w-10 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold text-muted hover:bg-panel hover:text-accent;
+}
 @media (scripting: none) {
-  .interactive {
-    height: auto;
-    aspect-ratio: 1200 / 790;
-    background: url('/overview-light.webp') center top / cover;
-  }
-  html.dark .interactive {
-    background-image: url('/overview-dark.webp');
-  }
-  .interactive > * {
+  .toolbar button {
     display: none;
-  }
-  @media (width < 640px) {
-    .interactive {
-      aspect-ratio: 412 / 864;
-      background-image: url('/overview-light-compact.webp');
-    }
-    html.dark .interactive {
-      background-image: url('/overview-dark-compact.webp');
-    }
   }
 }
 .toolbar::before {
