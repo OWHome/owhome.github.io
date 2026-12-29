@@ -3,6 +3,7 @@ import { Cookie, X } from '@lucide/vue'
 import { clearMetrikaStorage, startMetrika } from '~/metrika'
 
 const { counterId } = useSitePrivacy()
+const { platform } = useDownloadPlatform()
 const {
   app: { baseURL },
   public: { siteUrl },
@@ -23,7 +24,7 @@ onMounted(() => {
   watch(
     enabled,
     (active, _, onCleanup) => {
-      if (active) onCleanup(startMetrika(counterId, baseURL, path))
+      if (active) onCleanup(startMetrika(counterId, baseURL, path, platform))
       else clearMetrikaStorage()
     },
     { immediate: true, flush: 'sync' },

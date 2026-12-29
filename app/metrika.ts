@@ -1,6 +1,8 @@
 import { sitePaths } from '#shared/sitePaths'
+import { listenForGoals, pageGoals, type GoalParams, type SiteGoal } from './siteGoals'
 
 interface Counter {
+  reachGoal(goal: SiteGoal, params: Record<string, GoalParams>): void
   hit(url: string, options: { referer: string }): void
   destruct(): void
 }
@@ -12,18 +14,43 @@ declare global {
 }
 
 // Only count published pages. Do not copy query strings, hashes or arbitrary 404 paths.
-export function startMetrika(id: number, base: string, path: Ref<string>) {
+export function startMetrika(id: number, base: string, path: Ref<string>, platform: Ref<string>) {
   let counter: Counter | undefined
   let previous = ''
-  function view() {
+  // Keep early actions in memory only while the tag is loading. Discard them on opt-out.
+  const pending: Array<(counter: Counter) => void> = []
+  function dispatch(action: (counter: Counter) => void) {
+    if (counter) action(counter)
+    else if (pending.length < 50) pending.push(action)
+  }
+
+  function currentPage() {
     const page = path.value.replace(/\/$/, '') || '/'
-    if (!sitePaths.includes(page)) return
-    const url = new URL(base + page.slice(1), location.origin).href
-    if (url === previous || !window.Ya?.Metrika2) return
-    counter ??= new window.Ya.Metrika2({
+    return sitePaths.includes(page) ? page : ''
+  }
+
+  function goal(name: SiteGoal, params: GoalParams) {
+    const page = currentPage()
+    if (page) dispatch((c) => c.reachGoal(name, { [name]: { page, ...params } }))
+  }
+
+  const urlFor = (page: string) => new URL(base + page.slice(1), location.origin).href
+  function view() {
+    const page = currentPage()
+    if (!page || page === previous) return
+    const from = previous
+    previous = page
+    dispatch((c) => c.hit(urlFor(page), { referer: from ? urlFor(from) : '' }))
+    const name = pageGoals[page as keyof typeof pageGoals]
+    if (name) goal(name, { from: from || 'entry' })
+  }
+
+  function ready() {
+    if (!window.Ya?.Metrika2 || counter) return
+    counter = new window.Ya.Metrika2({
       id,
       defer: true,
-      url,
+      url: urlFor(currentPage() || '/'),
       referrer: '',
       sendTitle: false,
       clickmap: false,
@@ -31,21 +58,27 @@ export function startMetrika(id: number, base: string, path: Ref<string>) {
       webvisor: false,
       accurateTrackBounce: false,
     })
-    counter.hit(url, { referer: previous })
-    previous = url
+    for (const action of pending.splice(0)) action(counter)
   }
 
+  const stopGoals = listenForGoals(
+    goal,
+    () => (['intel', 'silicon', 'mac'].includes(platform.value) ? 'macos' : platform.value),
+    currentPage,
+  )
+  const unwatch = watch(path, view, { immediate: true })
   const script = document.createElement('script')
   script.async = true
   script.referrerPolicy = 'no-referrer'
   script.src = `https://mc.yandex.ru/metrika/tag.js?id=${id}`
-  if (window.Ya?.Metrika2) view()
+  if (window.Ya?.Metrika2) ready()
   else {
-    script.onload = view
+    script.onload = ready
     document.head.append(script)
   }
-  const unwatch = watch(path, view)
   return () => {
+    stopGoals()
+    pending.length = 0
     unwatch()
     script.onload = null
     script.remove()

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trackGoal } from '~/siteGoals'
 import { scroll } from 'motion'
 import { LoaderCircle, Maximize2, X } from '@lucide/vue'
 
@@ -60,8 +61,10 @@ const src = baseURL + 'preview/tools/showcase.html'
 
 function open() {
   if (!enabled.value || !dialog.value || dialog.value.open) return
+  const layout = overview.value!.querySelector('.screen')!.clientWidth >= 820 ? 'desktop' : 'compact'
   dialog.value.showModal()
   expanded.value = true
+  trackGoal('demo_expand', { layout })
 }
 
 function close() {

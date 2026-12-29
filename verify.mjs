@@ -8,27 +8,6 @@ const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...vue.configs[
 const findings=await eslint.lintFiles(['app/components/{NetworkPreview,NetworkStory,SignalWaves,CookieSettings,FeatureGrid}.vue','app/pages/index.vue','app/composables/useLandingMotion.ts','nuxt.config.ts'])
 log('eslint',findings.map(x=>[x.filePath.split('/').pop(),x.errorCount,x.warningCount,x.messages.map(m=>m.message)]))
 const b=await chromium.launch({headless:false,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']})
-for(let port of [4311,4312]){
- const page=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2})
- page.setDefaultTimeout(7500)
- await page.goto('http://127.0.0.1:'+port+'/')
- await page.addScriptTag({path:process.env.RUNNER_TEMP+'/node_modules/web-vitals/dist/web-vitals.iife.js'})
- await page.evaluate(()=>{window.vitals={};for(const k of ['LCP','INP','CLS'])webVitals['on'+k](m=>vitals[k]=m.value,{reportAllChanges:true})})
- await waitReady(2400)
- const cd=await page.context().newCDPSession(page)
- for(let i=0;i<20;i++){
-   await page.locator('#overview button[aria-haspopup="dialog"]').click()
-   await page.waitForSelector('dialog[open] iframe:not([inert])')
-   await page.locator('dialog[open] button').click()
-   await waitReady(180)
-   if([0,9,19].includes(i)){
-    await cd.send('HeapProfiler.collectGarbage')
-    log('interaction',port,i+1,await page.evaluate(()=>window.vitals),await cd.send('Memory.getDOMCounters'),(await cd.send('Runtime.getHeapUsage')).usedSize)
-   }
- }
- await page.close()
-}
-function waitReady(ms){return new Promise(r=>setTimeout(r,ms))}
 const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2})
 const local='http://127.0.0.1:4312/'
 const url='https://owhome.github.io/'
@@ -40,7 +19,7 @@ await c.route('**/*',async r=>{
  req.push(u.slice(url.length))
  return r.fulfill({response:await c.request.get(local+u.slice(url.length))})
  }
- if(u.startsWith('https://mc.yandex.ru/metrika/tag.js?'))return r.fulfill({contentType:'application/javascript',body:'window.events=[];window.Ya={Metrika2:class{constructor(o){events.push([o.id,o.webvisor])}hit(u){events.push(u)}destruct(){events.push("destruct")}}}'})
+ if(u.startsWith('https://mc.yandex.ru/metrika/tag.js?'))return r.fulfill({contentType:'application/javascript',body:'window.events=[];window.Ya={Metrika2:class{constructor(o){events.push([o.id,o.webvisor])}hit(u){events.push(u)}reachGoal(k,p){events.push([k,p[k]])}destruct(){events.push("destruct")}}}'})
  return r.abort()
 })
 const pages=[],sessions=[]
@@ -87,6 +66,27 @@ for(let i=0;i<10;i++){
  assert(f.isDetached())
 }
 await wait(800);log('10 cycles',await snap(p),req.filter(s=>s.includes('showcase.html')).length)
+await p.setViewportSize({width:390,height:844})
+await expand.click()
+await p.waitForSelector('iframe:not([inert])')
+await p.locator('dialog button').click()
+await p.setViewportSize({width:1440,height:900})
+await p.locator('#faq summary').first().click()
+await wait(400)
+const fakeClick=async selector=>p.locator(selector).first().evaluate(el=>{el.addEventListener('click',e=>e.preventDefault(),{once:true});el.click()})
+await fakeClick('.intro a.primary')
+await fakeClick('.intro a[href^="https://github"]' + ':not(.primary)')
+for(const path of ['/guide','/compatibility','/modules']){
+ await p.locator('header a[href="'+path+'"]').click()
+ await p.waitForURL('**'+path+'*')
+ await wait(600)
+}
+await fakeClick('main a[aria-label*=".owh"]')
+const events=await p.evaluate(()=>window.events.filter(e=>Array.isArray(e)&&typeof e[0]==='string'))
+log('goals',events)
+assert.equal(events.filter(e=>e[0]==='demo_expand'&&e[1].layout==='desktop').length,10)
+assert.equal(events.filter(e=>e[0]==='demo_expand'&&e[1].layout==='compact').length,1)
+assert.equal(new Set(events.map(e=>e[0])).size,8)
 await p.locator('header a[href="/features"]').click()
 await wait(1500);log('spa',await snap(p))
 await p.locator('footer button').click()
